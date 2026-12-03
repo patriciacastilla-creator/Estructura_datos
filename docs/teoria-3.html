@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoría 3 · Grafos, búsqueda y ordenamiento · Estructuras de Datos</title>
+<meta name="description" content="Curso de estructuras de datos: teoría con ejemplos en Python y pseudocódigo IB, y prácticas graduales.">
+<link rel="stylesheet" href="assets/style.css">
+
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cabecera"><div class="cabecera-interior">
+<a class="marca" href="index.html">Estructuras de Datos</a>
+<nav class="principal" aria-label="Principal"><a href="index.html">Teoría 1</a><a href="teoria-2.html">Teoría 2</a><a href="teoria-3.html" aria-current="page">Teoría 3</a><a href="practica-dinamica.html">Práctica dinámica</a><a href="practica-estatica.html">Práctica estática</a></nav>
+</div></header>
+<div class="contenedor">
+<aside class="indice" aria-label="Índice de la página"><h2>En esta página</h2><ol><li class="grupo"><a href="#bloque-5">Bloque 5 · Estructuras no lineales: grafos</a></li><li><a href="#grafos-def">5.1 Definiciones fundamentales</a></li><li><a href="#grafos-repr">5.2 Representación: matriz y lista de adyacencia</a></li><li><a href="#grafos-recorridos">5.3 Recorridos: búsqueda en anchura (BFS) y en profundidad (DFS)</a></li><li><a href="#grafos-caminos">5.4 Caminos más cortos: Dijkstra, Bellman-Ford y Floyd-Warshall</a></li><li><a href="#grafos-mst">5.5 Árbol de expansión mínima: Kruskal y Prim</a></li><li><a href="#grafos-topo">5.6 Orden topológico</a></li><li class="grupo"><a href="#bloque-6">Bloque 6 · Algoritmos asociados: búsqueda y ordenamiento</a></li><li><a href="#busqueda">6.1 Búsqueda lineal y búsqueda binaria</a></li><li><a href="#orden-elemental">6.2 Ordenamiento elemental: burbuja, selección e inserción</a></li><li><a href="#orden-eficiente">6.3 Ordenamiento eficiente: merge sort, quicksort y heapsort</a></li><li><a href="#mapa">6.4 Cierre: cómo elegir una estructura</a></li></ol></aside>
+<main id="contenido">
+<h1>Teoría 3 · Grafos, búsqueda y ordenamiento</h1><p class="bajada">Modelar redes y relaciones arbitrarias, y los algoritmos clásicos para encontrar y ordenar datos.</p>
+
+<div class="bloque-intro">
+<p>Los árboles son un caso particular de una estructura más general: el <strong>grafo</strong>, donde cualquier elemento puede relacionarse con cualquier otro.
+Esta última página estudia los grafos, sus algoritmos clásicos (recorridos, caminos mínimos, árbol de expansión mínima, orden topológico) y cierra con los
+algoritmos de <strong>búsqueda y ordenamiento</strong>, que usan casi todas las estructuras vistas.</p>
+<p>La biblioteca ahora es una <em>red de sedes</em>: A = Central, B = Ingeniería, C = Ciencias, D = Humanidades, E = Salud, F = Posgrado; las aristas son rutas de traslado de
+libros y sus pesos, los minutos de viaje.</p>
+</div>
+
+<h2 id="bloque-5">Bloque 5 · Estructuras no lineales: grafos</h2>
+<section aria-labelledby="h-grafos-def"><h3 id="grafos-def"><span id="h-grafos-def">5.1 Definiciones fundamentales</span></h3><div class="definicion"><strong>Grafo.</strong> <span class="mat">G = (V, E)</span>: un conjunto <span class="mat">V</span> de <strong>vértices</strong> (nodos) y un conjunto <span class="mat">E</span> de <strong>aristas</strong> que relacionan pares de vértices. Un árbol es un grafo conexo y sin ciclos.</div><div class="hilo"><span class="etq-hilo">Hilo conductor: la biblioteca</span>Cada sede es un vértice; cada ruta de traslado entre dos sedes, una arista con su peso en minutos.</div><figure><svg class="dibujo" viewBox="0 0 390 210" role="img" aria-label="Grafo no dirigido ponderado" xmlns="http://www.w3.org/2000/svg"><title>Grafo no dirigido ponderado</title><line class="arista" x1="53.4" y1="89.6" x2="116.6" y2="40.4"/><text class="peso" x="91.8" y="77.7" text-anchor="middle">4</text><line class="arista" x1="53.4" y1="110.4" x2="116.6" y2="159.6"/><text class="peso" x="78.2" y="147.7" text-anchor="middle">2</text><line class="arista" x1="130.0" y1="47.0" x2="130.0" y2="153.0"/><text class="peso" x="119.0" y="104.0" text-anchor="middle">1</text><line class="arista" x1="147.0" y1="30.0" x2="243.0" y2="30.0"/><text class="peso" x="195.0" y="45.0" text-anchor="middle">5</text><line class="arista" x1="141.6" y1="157.5" x2="248.4" y2="42.5"/><text class="peso" x="203.1" y="111.5" text-anchor="middle">8</text><line class="arista" x1="147.0" y1="170.0" x2="243.0" y2="170.0"/><text class="peso" x="195.0" y="185.0" text-anchor="middle">10</text><line class="arista" x1="260.0" y1="47.0" x2="260.0" y2="153.0"/><text class="peso" x="249.0" y="104.0" text-anchor="middle">2</text><line class="arista" x1="273.4" y1="40.4" x2="336.6" y2="89.6"/><text class="peso" x="298.2" y="77.7" text-anchor="middle">6</text><line class="arista" x1="273.4" y1="159.6" x2="336.6" y2="110.4"/><text class="peso" x="311.8" y="147.7" text-anchor="middle">3</text><g class="nodo"><circle cx="40.0" cy="100.0" r="17"/><text x="40.0" y="105.0" text-anchor="middle">A</text></g><g class="nodo"><circle cx="130.0" cy="30.0" r="17"/><text x="130.0" y="35.0" text-anchor="middle">B</text></g><g class="nodo"><circle cx="130.0" cy="170.0" r="17"/><text x="130.0" y="175.0" text-anchor="middle">C</text></g><g class="nodo"><circle cx="260.0" cy="30.0" r="17"/><text x="260.0" y="35.0" text-anchor="middle">D</text></g><g class="nodo"><circle cx="260.0" cy="170.0" r="17"/><text x="260.0" y="175.0" text-anchor="middle">E</text></g><g class="nodo"><circle cx="350.0" cy="100.0" r="17"/><text x="350.0" y="105.0" text-anchor="middle">F</text></g></svg><figcaption>Grafo <strong>no dirigido y ponderado</strong>: las aristas no tienen sentido y cada una lleva un peso.</figcaption></figure><div class="tabla-wrap"><table class=""><thead><tr><th>Concepto</th><th>Definición</th></tr></thead><tbody><tr><td>No dirigido / dirigido</td><td>Las aristas son pares no ordenados <span class="mat">{u, v}</span> / pares ordenados <span class="mat">(u → v)</span> con sentido</td></tr><tr><td>Ponderado</td><td>Cada arista tiene un peso (distancia, costo, tiempo)</td></tr><tr><td>Adyacentes / incidencia</td><td>Dos vértices unidos por una arista son adyacentes; la arista es incidente a ambos</td></tr><tr><td>Grado</td><td>Aristas incidentes a un vértice. En dirigidos: <strong>grado de entrada</strong> y <strong>de salida</strong></td></tr><tr><td>Camino / longitud</td><td>Secuencia de vértices consecutivamente adyacentes; longitud = cantidad de aristas (o suma de pesos si es ponderado)</td></tr><tr><td>Ciclo</td><td>Camino cerrado que no repite aristas ni vértices (salvo el inicial = final)</td></tr><tr><td>Conexo / componentes</td><td>Conexo si hay camino entre todo par de vértices; si no, se parte en <strong>componentes conexas</strong></td></tr><tr><td>Fuertemente conexo</td><td>(dirigido) hay camino en ambos sentidos entre todo par de vértices</td></tr><tr><td>DAG</td><td><em>Directed Acyclic Graph</em>: dirigido sin ciclos; modela dependencias</td></tr><tr><td>Denso / disperso</td><td>Denso: <span class="mat">|E| ≈ |V|²</span>; disperso: <span class="mat">|E| ≈ |V|</span></td></tr></tbody></table></div><figure><svg class="dibujo" viewBox="0 0 410 80" role="img" aria-label="Grafo con dos componentes" xmlns="http://www.w3.org/2000/svg"><title>Grafo con dos componentes</title><line class="arista" x1="57.0" y1="40.0" x2="103.0" y2="40.0"/><line class="arista" x1="137.0" y1="40.0" x2="183.0" y2="40.0"/><line class="arista" x1="307.0" y1="40.0" x2="353.0" y2="40.0"/><g class="nodo"><circle cx="40.0" cy="40.0" r="17"/><text x="40.0" y="45.0" text-anchor="middle">A</text></g><g class="nodo"><circle cx="120.0" cy="40.0" r="17"/><text x="120.0" y="45.0" text-anchor="middle">B</text></g><g class="nodo"><circle cx="200.0" cy="40.0" r="17"/><text x="200.0" y="45.0" text-anchor="middle">C</text></g><g class="nodo"><circle cx="290.0" cy="40.0" r="17"/><text x="290.0" y="45.0" text-anchor="middle">D</text></g><g class="nodo"><circle cx="370.0" cy="40.0" r="17"/><text x="370.0" y="45.0" text-anchor="middle">E</text></g></svg><figcaption>Grafo no conexo con dos componentes: {A, B, C} y {D, E}.</figcaption></figure><p><strong>Lema del apretón de manos:</strong> en un grafo no dirigido, la suma de los grados de todos los vértices es <span class="mat">2|E|</span> (cada arista se cuenta en sus dos extremos). En uno dirigido, la suma de los grados de entrada es igual a la de salida, e igual a <span class="mat">|E|</span>.</p><p class="titulo-ej"><strong>Grados, componentes conexas y detección de ciclos</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>aristas = [(&quot;A&quot;,&quot;B&quot;,4), (&quot;A&quot;,&quot;C&quot;,2), (&quot;B&quot;,&quot;C&quot;,1), (&quot;B&quot;,&quot;D&quot;,5), (&quot;C&quot;,&quot;D&quot;,8),
+           (&quot;C&quot;,&quot;E&quot;,10), (&quot;D&quot;,&quot;E&quot;,2), (&quot;D&quot;,&quot;F&quot;,6), (&quot;E&quot;,&quot;F&quot;,3)]
+
+grado = {}
+for u, v, w in aristas:
+    grado[u] = grado.get(u, 0) + 1
+    grado[v] = grado.get(v, 0) + 1
+print(&quot;grados:&quot;, dict(sorted(grado.items())))
+print(&quot;suma de grados =&quot;, sum(grado.values()), &quot;| 2|E| =&quot;, 2 * len(aristas))
+
+def componentes(vertices, aristas):
+    ady = {v: [] for v in vertices}
+    for u, v, *_ in aristas:
+        ady[u].append(v); ady[v].append(u)
+    visto, comps = set(), []
+    for s in vertices:
+        if s in visto:
+            continue
+        comp, pila = [], [s]
+        visto.add(s)
+        while pila:
+            x = pila.pop()
+            comp.append(x)
+            for y in ady[x]:
+                if y not in visto:
+                    visto.add(y); pila.append(y)
+        comps.append(sorted(comp))
+    return comps
+
+print(&quot;componentes (red completa):&quot;, componentes(&quot;ABCDEF&quot;, aristas))
+print(&quot;componentes (sin las rutas de F):&quot;, componentes(&quot;ABCDEF&quot;, [e for e in aristas if &quot;F&quot; not in e[:2]]))
+
+def tiene_ciclo(vertices, aristas):
+    &quot;&quot;&quot;No dirigido: hay ciclo si DFS encuentra un vecino ya visitado que no es el padre.&quot;&quot;&quot;
+    ady = {v: [] for v in vertices}
+    for u, v, *_ in aristas:
+        ady[u].append(v); ady[v].append(u)
+    visto = set()
+    def dfs(u, padre):
+        visto.add(u)
+        for v in ady[u]:
+            if v == padre:
+                continue
+            if v in visto or dfs(v, u):
+                return True
+        return False
+    return any(dfs(s, None) for s in vertices if s not in visto)
+
+print(&quot;¿la red tiene ciclos?&quot;, tiene_ciclo(&quot;ABCDEF&quot;, aristas))
+print(&quot;¿un camino A-B-C-D?   &quot;, tiene_ciclo(&quot;ABCD&quot;, [(&quot;A&quot;,&quot;B&quot;), (&quot;B&quot;,&quot;C&quot;), (&quot;C&quot;,&quot;D&quot;)]))</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>grados: {&#x27;A&#x27;: 2, &#x27;B&#x27;: 3, &#x27;C&#x27;: 4, &#x27;D&#x27;: 4, &#x27;E&#x27;: 3, &#x27;F&#x27;: 2}
+suma de grados = 18 | 2|E| = 18
+componentes (red completa): [[&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;, &#x27;E&#x27;, &#x27;F&#x27;]]
+componentes (sin las rutas de F): [[&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;, &#x27;E&#x27;], [&#x27;F&#x27;]]
+¿la red tiene ciclos? True
+¿un camino A-B-C-D?    False</code></pre></div><figure><svg class="dibujo" viewBox="0 0 300 300" role="img" aria-label="Grafo dirigido acíclico" xmlns="http://www.w3.org/2000/svg"><title>Grafo dirigido acíclico</title><defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M1 1 L9 5 L1 9 z"/></marker></defs><line class="arista" x1="158.5" y1="44.7" x2="243.9" y2="192.7" marker-end="url(#flecha)"/><line class="arista" x1="253.9" y1="107.0" x2="253.9" y2="190.0" marker-end="url(#flecha)"/><line class="arista" x1="239.2" y1="218.5" x2="167.3" y2="260.0" marker-end="url(#flecha)"/><line class="arista" x1="236.9" y1="210.0" x2="66.1" y2="210.0" marker-end="url(#flecha)"/><line class="arista" x1="141.5" y1="255.3" x2="56.1" y2="107.3" marker-end="url(#flecha)"/><line class="arista" x1="46.1" y1="193.0" x2="46.1" y2="110.0" marker-end="url(#flecha)"/><g class="nodo"><circle cx="150.0" cy="30.0" r="17"/><text x="150.0" y="35.0" text-anchor="middle">A</text></g><g class="nodo"><circle cx="253.9" cy="90.0" r="17"/><text x="253.9" y="95.0" text-anchor="middle">B</text></g><g class="nodo"><circle cx="253.9" cy="210.0" r="17"/><text x="253.9" y="215.0" text-anchor="middle">C</text></g><g class="nodo"><circle cx="150.0" cy="270.0" r="17"/><text x="150.0" y="275.0" text-anchor="middle">D</text></g><g class="nodo"><circle cx="46.1" cy="210.0" r="17"/><text x="46.1" y="215.0" text-anchor="middle">E</text></g><g class="nodo"><circle cx="46.1" cy="90.0" r="17"/><text x="46.1" y="95.0" text-anchor="middle">F</text></g></svg><figcaption>Grafo <strong>dirigido acíclico (DAG)</strong>: se usa más adelante para el orden topológico.</figcaption></figure></section>
+<section aria-labelledby="h-grafos-repr"><h3 id="grafos-repr"><span id="h-grafos-repr">5.2 Representación: matriz y lista de adyacencia</span></h3><p>Hay dos representaciones estándar. Con <span class="mat">V = |V|</span> vértices y <span class="mat">E = |E|</span> aristas:</p><ul><li><strong>Matriz de adyacencia:</strong> arreglo <span class="mat">V × V</span> donde la celda <em>(i, j)</em> guarda el peso de la arista (o 1/0, o ∞ si no existe). Espacio <span class="mat">Θ(V²)</span>.</li><li><strong>Lista de adyacencia:</strong> para cada vértice, la lista de sus vecinos (con peso). Espacio <span class="mat">Θ(V + E)</span>.</li></ul><div class="tabla-wrap"><table class=""><thead><tr><th>Operación</th><th>Matriz</th><th>Lista de adyacencia</th></tr></thead><tbody><tr><td>Espacio</td><td><span class="mat">Θ(V²)</span></td><td><span class="mat">Θ(V + E)</span></td></tr><tr><td>¿Existe la arista (u, v)?</td><td><span class="mat">O(1)</span></td><td><span class="mat">O(grado(u))</span></td></tr><tr><td>Recorrer los vecinos de u</td><td><span class="mat">O(V)</span></td><td><span class="mat">O(grado(u))</span></td></tr><tr><td>Recorrer todo el grafo (BFS/DFS)</td><td><span class="mat">O(V²)</span></td><td><span class="mat">O(V + E)</span></td></tr><tr><td>Conviene en</td><td>grafos <strong>densos</strong>, consultas de existencia</td><td>grafos <strong>dispersos</strong> (la mayoría de las redes reales)</td></tr></tbody></table></div><p class="titulo-ej"><strong>Las dos representaciones de la red de sedes</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>aristas = [(&quot;A&quot;,&quot;B&quot;,4), (&quot;A&quot;,&quot;C&quot;,2), (&quot;B&quot;,&quot;C&quot;,1), (&quot;B&quot;,&quot;D&quot;,5), (&quot;C&quot;,&quot;D&quot;,8),
+           (&quot;C&quot;,&quot;E&quot;,10), (&quot;D&quot;,&quot;E&quot;,2), (&quot;D&quot;,&quot;F&quot;,6), (&quot;E&quot;,&quot;F&quot;,3)]
+vertices = &quot;ABCDEF&quot;
+indice = {v: i for i, v in enumerate(vertices)}
+INF = float(&quot;inf&quot;)
+
+# Matriz de adyacencia
+n = len(vertices)
+matriz = [[INF] * n for _ in range(n)]
+for u, v, w in aristas:
+    matriz[indice[u]][indice[v]] = w
+    matriz[indice[v]][indice[u]] = w        # no dirigido: simétrica
+print(&quot;    &quot; + &quot;  &quot;.join(f&quot;{v:&gt;3}&quot; for v in vertices))
+for v, fila in zip(vertices, matriz):
+    print(f&quot;{v}   &quot; + &quot;  &quot;.join(f&quot;{&#x27;-&#x27; if x == INF else x:&gt;3}&quot; for x in fila))
+
+# Lista de adyacencia
+lista = {v: [] for v in vertices}
+for u, v, w in aristas:
+    lista[u].append((v, w))
+    lista[v].append((u, w))
+for v in vertices:
+    print(v, &quot;-&gt;&quot;, lista[v])
+
+print(&quot;¿arista C-E?&quot;, matriz[indice[&quot;C&quot;]][indice[&quot;E&quot;]] != INF, &quot;| peso:&quot;, matriz[indice[&quot;C&quot;]][indice[&quot;E&quot;]])
+print(&quot;celdas de la matriz:&quot;, n * n, &quot;| entradas de la lista:&quot;, sum(len(x) for x in lista.values()), &quot;(= 2|E|)&quot;)</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>// Matriz de adyacencia M de N x N con pesos; INF si no hay arista
+loop I from 0 to N - 1
+   loop J from 0 to N - 1
+      M[I][J] = INF
+   end loop
+end loop
+// por cada arista (U, V, W)
+M[U][V] = W
+M[V][U] = W</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>      A    B    C    D    E    F
+A     -    4    2    -    -    -
+B     4    -    1    5    -    -
+C     2    1    -    8   10    -
+D     -    5    8    -    2    6
+E     -    -   10    2    -    3
+F     -    -    -    6    3    -
+A -&gt; [(&#x27;B&#x27;, 4), (&#x27;C&#x27;, 2)]
+B -&gt; [(&#x27;A&#x27;, 4), (&#x27;C&#x27;, 1), (&#x27;D&#x27;, 5)]
+C -&gt; [(&#x27;A&#x27;, 2), (&#x27;B&#x27;, 1), (&#x27;D&#x27;, 8), (&#x27;E&#x27;, 10)]
+D -&gt; [(&#x27;B&#x27;, 5), (&#x27;C&#x27;, 8), (&#x27;E&#x27;, 2), (&#x27;F&#x27;, 6)]
+E -&gt; [(&#x27;C&#x27;, 10), (&#x27;D&#x27;, 2), (&#x27;F&#x27;, 3)]
+F -&gt; [(&#x27;D&#x27;, 6), (&#x27;E&#x27;, 3)]
+¿arista C-E? True | peso: 10
+celdas de la matriz: 36 | entradas de la lista: 18 (= 2|E|)</code></pre></div><div class="nota"><strong>Observación.</strong> En un grafo no dirigido la matriz es simétrica y cada arista aparece dos veces en las listas; en uno dirigido solo aparece en la lista (y en la celda) del origen.</div></section>
+<section aria-labelledby="h-grafos-recorridos"><h3 id="grafos-recorridos"><span id="h-grafos-recorridos">5.3 Recorridos: búsqueda en anchura (BFS) y en profundidad (DFS)</span></h3><p>Ambos visitan todos los vértices alcanzables desde un origen, marcando los ya visitados para no repetirse. Difieren en la estructura que usan para decidir <em>qué visitar después</em>:</p><div class="tabla-wrap"><table class=""><thead><tr><th></th><th>BFS (anchura)</th><th>DFS (profundidad)</th></tr></thead><tbody><tr><td>Estructura</td><td><strong>Cola</strong> (FIFO)</td><td><strong>Pila</strong> (LIFO) o recursión</td></tr><tr><td>Orden</td><td>Por distancia creciente al origen: primero todos los vecinos, luego los vecinos de los vecinos</td><td>Se interna por un camino hasta el final y retrocede (<em>backtracking</em>)</td></tr><tr><td>Costo</td><td><span class="mat">O(V + E)</span> con listas</td><td><span class="mat">O(V + E)</span> con listas</td></tr><tr><td>Sirve para</td><td>Caminos más cortos <em>en cantidad de aristas</em>, niveles</td><td>Detectar ciclos, componentes, orden topológico, laberintos</td></tr><tr><td>Memoria extra</td><td>ancho del grafo (cola)</td><td>profundidad (pila)</td></tr></tbody></table></div><figure><svg class="dibujo" viewBox="0 0 380 200" role="img" aria-label="Grafo para BFS y DFS" xmlns="http://www.w3.org/2000/svg"><title>Grafo para BFS y DFS</title><line class="arista" x1="54.6" y1="91.3" x2="125.4" y2="48.7"/><line class="arista" x1="54.6" y1="108.7" x2="125.4" y2="151.3"/><line class="arista" x1="156.7" y1="36.7" x2="223.3" y2="23.3"/><line class="arista" x1="155.8" y1="46.3" x2="224.2" y2="73.7"/><line class="arista" x1="157.0" y1="160.0" x2="223.0" y2="160.0"/><line class="arista" x1="240.0" y1="97.0" x2="240.0" y2="143.0"/><line class="arista" x1="257.0" y1="20.0" x2="323.0" y2="20.0"/><g class="nodo"><circle cx="40.0" cy="100.0" r="17"/><text x="40.0" y="105.0" text-anchor="middle">A</text></g><g class="nodo"><circle cx="140.0" cy="40.0" r="17"/><text x="140.0" y="45.0" text-anchor="middle">B</text></g><g class="nodo"><circle cx="140.0" cy="160.0" r="17"/><text x="140.0" y="165.0" text-anchor="middle">C</text></g><g class="nodo"><circle cx="240.0" cy="20.0" r="17"/><text x="240.0" y="25.0" text-anchor="middle">D</text></g><g class="nodo"><circle cx="240.0" cy="80.0" r="17"/><text x="240.0" y="85.0" text-anchor="middle">E</text></g><g class="nodo"><circle cx="240.0" cy="160.0" r="17"/><text x="240.0" y="165.0" text-anchor="middle">F</text></g><g class="nodo"><circle cx="340.0" cy="20.0" r="17"/><text x="340.0" y="25.0" text-anchor="middle">G</text></g></svg><figcaption>Grafo no ponderado de 7 vértices; el origen es A y los vecinos se visitan en orden alfabético.</figcaption></figure><p>Con este grafo y origen A: <strong>BFS</strong> visita A, B, C, D, E, F, G; <strong>DFS</strong> visita A, B, D, G, E, F, C. BFS recorre el nivel de distancia 1 (B, C), luego el de distancia 2 (D, E, F) y luego G; DFS baja por A→B→D→G hasta el fondo, retrocede y sigue.</p><p class="titulo-ej"><strong>BFS con cola y DFS con recursión y con pila</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>from collections import deque
+
+aristas = [(&quot;A&quot;,&quot;B&quot;), (&quot;A&quot;,&quot;C&quot;), (&quot;B&quot;,&quot;D&quot;), (&quot;B&quot;,&quot;E&quot;), (&quot;C&quot;,&quot;F&quot;), (&quot;E&quot;,&quot;F&quot;), (&quot;D&quot;,&quot;G&quot;)]
+ady = {}
+for u, v in aristas:
+    ady.setdefault(u, []).append(v)
+    ady.setdefault(v, []).append(u)
+for u in ady:
+    ady[u].sort()
+
+def bfs(origen):
+    visto, orden, cola = {origen}, [], deque([origen])
+    distancia = {origen: 0}
+    while cola:
+        u = cola.popleft()
+        orden.append(u)
+        for v in ady[u]:
+            if v not in visto:
+                visto.add(v)
+                distancia[v] = distancia[u] + 1      # BFS calcula distancias en aristas
+                cola.append(v)
+    return orden, distancia
+
+def dfs_recursivo(u, visto=None, orden=None):
+    visto = set() if visto is None else visto
+    orden = [] if orden is None else orden
+    visto.add(u)
+    orden.append(u)
+    for v in ady[u]:
+        if v not in visto:
+            dfs_recursivo(v, visto, orden)
+    return orden
+
+def dfs_iterativo(origen):
+    visto, orden, pila = set(), [], [origen]
+    while pila:
+        u = pila.pop()
+        if u in visto:
+            continue
+        visto.add(u)
+        orden.append(u)
+        for v in reversed(ady[u]):                   # reversed: para que salga primero el menor
+            if v not in visto:
+                pila.append(v)
+    return orden
+
+orden, dist = bfs(&quot;A&quot;)
+print(&quot;BFS:&quot;, orden)
+print(&quot;distancias desde A:&quot;, dist)
+print(&quot;DFS recursivo:&quot;, dfs_recursivo(&quot;A&quot;))
+print(&quot;DFS iterativo:&quot;, dfs_iterativo(&quot;A&quot;))</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>Q.enqueue(START)
+mark START as visited
+loop while NOT Q.isEmpty()
+   U = Q.dequeue()
+   output U
+   loop for each V adjacent to U
+      if V is not visited then
+         mark V as visited
+         Q.enqueue(V)
+      end if
+   end loop
+end loop</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>BFS: [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;, &#x27;E&#x27;, &#x27;F&#x27;, &#x27;G&#x27;]
+distancias desde A: {&#x27;A&#x27;: 0, &#x27;B&#x27;: 1, &#x27;C&#x27;: 1, &#x27;D&#x27;: 2, &#x27;E&#x27;: 2, &#x27;F&#x27;: 2, &#x27;G&#x27;: 3}
+DFS recursivo: [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;D&#x27;, &#x27;G&#x27;, &#x27;E&#x27;, &#x27;F&#x27;, &#x27;C&#x27;]
+DFS iterativo: [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;D&#x27;, &#x27;G&#x27;, &#x27;E&#x27;, &#x27;F&#x27;, &#x27;C&#x27;]</code></pre></div><div class="nota"><strong>Observación.</strong> Si en el BFS se marca el vértice al <em>sacarlo</em> de la cola en lugar de al <em>meterlo</em>, el mismo vértice puede encolarse varias veces. Marcarlo al encolarlo es lo que garantiza el costo <span class="mat">O(V + E)</span>.</div></section>
+<section aria-labelledby="h-grafos-caminos"><h3 id="grafos-caminos"><span id="h-grafos-caminos">5.4 Caminos más cortos: Dijkstra, Bellman-Ford y Floyd-Warshall</span></h3><p>En un grafo ponderado, el <strong>camino más corto</strong> minimiza la suma de pesos, no la cantidad de aristas. En la red de sedes, ir de A a B por el camino directo cuesta 4 min, pero A→C→B cuesta 2 + 1 = 3 min.</p><figure><svg class="dibujo" viewBox="0 0 390 210" role="img" aria-label="Red de sedes" xmlns="http://www.w3.org/2000/svg"><title>Red de sedes</title><line class="arista" x1="53.4" y1="89.6" x2="116.6" y2="40.4"/><text class="peso" x="91.8" y="77.7" text-anchor="middle">4</text><line class="arista" x1="53.4" y1="110.4" x2="116.6" y2="159.6"/><text class="peso" x="78.2" y="147.7" text-anchor="middle">2</text><line class="arista" x1="130.0" y1="47.0" x2="130.0" y2="153.0"/><text class="peso" x="119.0" y="104.0" text-anchor="middle">1</text><line class="arista" x1="147.0" y1="30.0" x2="243.0" y2="30.0"/><text class="peso" x="195.0" y="45.0" text-anchor="middle">5</text><line class="arista" x1="141.6" y1="157.5" x2="248.4" y2="42.5"/><text class="peso" x="203.1" y="111.5" text-anchor="middle">8</text><line class="arista" x1="147.0" y1="170.0" x2="243.0" y2="170.0"/><text class="peso" x="195.0" y="185.0" text-anchor="middle">10</text><line class="arista" x1="260.0" y1="47.0" x2="260.0" y2="153.0"/><text class="peso" x="249.0" y="104.0" text-anchor="middle">2</text><line class="arista" x1="273.4" y1="40.4" x2="336.6" y2="89.6"/><text class="peso" x="298.2" y="77.7" text-anchor="middle">6</text><line class="arista" x1="273.4" y1="159.6" x2="336.6" y2="110.4"/><text class="peso" x="311.8" y="147.7" text-anchor="middle">3</text><g class="nodo"><circle cx="40.0" cy="100.0" r="17"/><text x="40.0" y="105.0" text-anchor="middle">A</text></g><g class="nodo"><circle cx="130.0" cy="30.0" r="17"/><text x="130.0" y="35.0" text-anchor="middle">B</text></g><g class="nodo"><circle cx="130.0" cy="170.0" r="17"/><text x="130.0" y="175.0" text-anchor="middle">C</text></g><g class="nodo"><circle cx="260.0" cy="30.0" r="17"/><text x="260.0" y="35.0" text-anchor="middle">D</text></g><g class="nodo"><circle cx="260.0" cy="170.0" r="17"/><text x="260.0" y="175.0" text-anchor="middle">E</text></g><g class="nodo"><circle cx="350.0" cy="100.0" r="17"/><text x="350.0" y="105.0" text-anchor="middle">F</text></g></svg><figcaption>Red de sedes con tiempos de traslado en minutos.</figcaption></figure><div class="tabla-wrap"><table class=""><thead><tr><th>Algoritmo</th><th>Resuelve</th><th>Pesos negativos</th><th>Costo</th><th>Técnica</th></tr></thead><tbody><tr><td>Dijkstra</td><td>Un origen a todos</td><td><strong>No</strong></td><td><span class="mat">O((V + E) log V)</span> con montículo</td><td>Voraz: fija siempre el vértice no fijado más cercano</td></tr><tr><td>Bellman-Ford</td><td>Un origen a todos</td><td>Sí; detecta ciclos negativos</td><td><span class="mat">O(V · E)</span></td><td>Relaja todas las aristas <span class="mat">V − 1</span> veces</td></tr><tr><td>Floyd-Warshall</td><td>Todos los pares</td><td>Sí (sin ciclos negativos)</td><td><span class="mat">O(V³)</span></td><td>Programación dinámica</td></tr></tbody></table></div><p><strong>Relajar</strong> una arista <span class="mat">(u, v, w)</span> es preguntarse: ¿pasar por <span class="mat">u</span> mejora la mejor distancia conocida a <span class="mat">v</span>? Es decir, si <span class="mat">dist[u] + w < dist[v]</span> se actualiza <span class="mat">dist[v]</span>. Los tres algoritmos se basan en relajaciones.</p><p class="titulo-ej"><strong>Dijkstra con cola de prioridad</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>import heapq
+
+aristas = [(&quot;A&quot;,&quot;B&quot;,4), (&quot;A&quot;,&quot;C&quot;,2), (&quot;B&quot;,&quot;C&quot;,1), (&quot;B&quot;,&quot;D&quot;,5), (&quot;C&quot;,&quot;D&quot;,8),
+           (&quot;C&quot;,&quot;E&quot;,10), (&quot;D&quot;,&quot;E&quot;,2), (&quot;D&quot;,&quot;F&quot;,6), (&quot;E&quot;,&quot;F&quot;,3)]
+ady = {}
+for u, v, w in aristas:
+    ady.setdefault(u, []).append((v, w))
+    ady.setdefault(v, []).append((u, w))
+
+def dijkstra(origen):
+    dist = {u: float(&quot;inf&quot;) for u in ady}
+    previo = {origen: None}
+    dist[origen] = 0
+    pq = [(0, origen)]                                   # montículo de (distancia, vértice)
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d &gt; dist[u]:                                  # entrada vieja: ya hay algo mejor
+            continue
+        for v, w in ady[u]:
+            if d + w &lt; dist[v]:                          # relajación
+                dist[v] = d + w
+                previo[v] = u
+                heapq.heappush(pq, (dist[v], v))
+    return dist, previo
+
+def camino(previo, destino):
+    ruta = []
+    while destino is not None:
+        ruta.append(destino)
+        destino = previo[destino]
+    return ruta[::-1]
+
+dist, previo = dijkstra(&quot;A&quot;)
+print(&quot;distancias desde A:&quot;, dict(sorted(dist.items())))
+for destino in &quot;BDF&quot;:
+    print(f&quot;A -&gt; {destino}: {camino(previo, destino)} costo {dist[destino]}&quot;)</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>loop for each V in VERTICES
+   DIST[V] = INF
+end loop
+DIST[START] = 0
+PQ.add(START, 0)
+loop while NOT PQ.isEmpty()
+   U = PQ.removeMin()
+   loop for each (V, W) adjacent to U
+      if DIST[U] + W &lt; DIST[V] then
+         DIST[V] = DIST[U] + W
+         PQ.add(V, DIST[V])
+      end if
+   end loop
+end loop</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>distancias desde A: {&#x27;A&#x27;: 0, &#x27;B&#x27;: 3, &#x27;C&#x27;: 2, &#x27;D&#x27;: 8, &#x27;E&#x27;: 10, &#x27;F&#x27;: 13}
+A -&gt; B: [&#x27;A&#x27;, &#x27;C&#x27;, &#x27;B&#x27;] costo 3
+A -&gt; D: [&#x27;A&#x27;, &#x27;C&#x27;, &#x27;B&#x27;, &#x27;D&#x27;] costo 8
+A -&gt; F: [&#x27;A&#x27;, &#x27;C&#x27;, &#x27;B&#x27;, &#x27;D&#x27;, &#x27;E&#x27;, &#x27;F&#x27;] costo 13</code></pre></div><p><strong>Por qué Dijkstra exige pesos no negativos.</strong> Su razonamiento es: “el vértice con menor distancia provisoria ya no puede mejorar, porque cualquier otro camino hacia él pasaría por vértices más lejanos y los pesos solo suman”. Con una arista negativa esa premisa falla. Ejemplo dirigido: A→B (1), B→D (1), A→C (2), C→B (−5). El mejor camino a D es A→C→B→D con costo −2.</p><p class="titulo-ej"><strong>Dijkstra falla con pesos negativos; Bellman-Ford no</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>def dijkstra_clasico(vertices, aristas, origen):
+    &quot;&quot;&quot;Versión clásica: cada vértice se &#x27;cierra&#x27; al sacarlo y no se vuelve a tocar.&quot;&quot;&quot;
+    import heapq
+    ady = {v: [] for v in vertices}
+    for u, v, w in aristas:
+        ady[u].append((v, w))
+    dist = {v: float(&quot;inf&quot;) for v in vertices}
+    dist[origen], cerrado, pq = 0, set(), [(0, origen)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if u in cerrado:
+            continue
+        cerrado.add(u)
+        for v, w in ady[u]:
+            if v not in cerrado and d + w &lt; dist[v]:
+                dist[v] = d + w
+                heapq.heappush(pq, (dist[v], v))
+    return dist
+
+def bellman_ford(vertices, aristas, origen):
+    dist = {v: float(&quot;inf&quot;) for v in vertices}
+    dist[origen] = 0
+    for _ in range(len(vertices) - 1):                  # V-1 pasadas relajando TODAS las aristas
+        for u, v, w in aristas:
+            if dist[u] + w &lt; dist[v]:
+                dist[v] = dist[u] + w
+    ciclo_negativo = any(dist[u] + w &lt; dist[v] for u, v, w in aristas)   # una pasada más
+    return dist, ciclo_negativo
+
+V = &quot;ABCD&quot;
+aristas = [(&quot;A&quot;,&quot;B&quot;,1), (&quot;B&quot;,&quot;D&quot;,1), (&quot;A&quot;,&quot;C&quot;,2), (&quot;C&quot;,&quot;B&quot;,-5)]
+print(&quot;Dijkstra clásico:&quot;, dijkstra_clasico(V, aristas, &quot;A&quot;))
+print(&quot;Bellman-Ford:    &quot;, bellman_ford(V, aristas, &quot;A&quot;))
+
+# Un ciclo negativo B-&gt;C-&gt;D-&gt;B (-3 + 2 - 2 = -3): no existe camino mínimo
+con_ciclo = [(&quot;A&quot;,&quot;B&quot;,4), (&quot;A&quot;,&quot;C&quot;,5), (&quot;B&quot;,&quot;C&quot;,-3), (&quot;C&quot;,&quot;D&quot;,2), (&quot;D&quot;,&quot;B&quot;,-2)]
+print(&quot;con ciclo negativo:&quot;, bellman_ford(V, con_ciclo, &quot;A&quot;)[1])</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>Dijkstra clásico: {&#x27;A&#x27;: 0, &#x27;B&#x27;: 1, &#x27;C&#x27;: 2, &#x27;D&#x27;: 2}
+Bellman-Ford:     ({&#x27;A&#x27;: 0, &#x27;B&#x27;: -3, &#x27;C&#x27;: 2, &#x27;D&#x27;: -2}, False)
+con ciclo negativo: True</code></pre></div><p><strong>Floyd-Warshall</strong> calcula la distancia entre <em>todos</em> los pares con programación dinámica. Sea <span class="mat">d_k[i][j]</span> la mejor distancia de <span class="mat">i</span> a <span class="mat">j</span> usando solo los primeros <span class="mat">k</span> vértices como intermedios: <span class="mat">d_k[i][j] = min(d_{k−1}[i][j], d_{k−1}[i][k] + d_{k−1}[k][j])</span>: o bien no pasa por el vértice <span class="mat">k</span>, o sí.</p><p class="titulo-ej"><strong>Floyd-Warshall: todos los pares</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>INF = float(&quot;inf&quot;)
+V = &quot;ABCD&quot;
+aristas = [(&quot;A&quot;,&quot;B&quot;,4), (&quot;A&quot;,&quot;C&quot;,5), (&quot;B&quot;,&quot;C&quot;,-3), (&quot;C&quot;,&quot;D&quot;,2), (&quot;B&quot;,&quot;D&quot;,6), (&quot;D&quot;,&quot;A&quot;,1)]
+
+d = {u: {v: (0 if u == v else INF) for v in V} for u in V}
+for u, v, w in aristas:
+    d[u][v] = w
+
+for k in V:                          # k: vértice intermedio permitido
+    for i in V:
+        for j in V:
+            if d[i][k] + d[k][j] &lt; d[i][j]:
+                d[i][j] = d[i][k] + d[k][j]
+
+print(&quot;    &quot; + &quot;&quot;.join(f&quot;{v:&gt;5}&quot; for v in V))
+for i in V:
+    print(f&quot;{i}   &quot; + &quot;&quot;.join(f&quot;{&#x27;inf&#x27; if d[i][j] == INF else d[i][j]:&gt;5}&quot; for j in V))</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>loop K from 0 to N - 1
+   loop I from 0 to N - 1
+      loop J from 0 to N - 1
+         if D[I][K] + D[K][J] &lt; D[I][J] then
+            D[I][J] = D[I][K] + D[K][J]
+         end if
+      end loop
+   end loop
+end loop</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>        A    B    C    D
+A       0    4    1    3
+B       0    0   -3   -1
+C       3    7    0    2
+D       1    5    2    0</code></pre></div></section>
+<section aria-labelledby="h-grafos-mst"><h3 id="grafos-mst"><span id="h-grafos-mst">5.5 Árbol de expansión mínima: Kruskal y Prim</span></h3><div class="definicion"><strong>Árbol de expansión mínima (MST).</strong> Dado un grafo no dirigido, ponderado y conexo, es un subconjunto de aristas que conecta <strong>todos</strong> los vértices, <strong>sin ciclos</strong> (por lo tanto <span class="mat">V − 1</span> aristas) y con <strong>peso total mínimo</strong>.</div><div class="hilo"><span class="etq-hilo">Hilo conductor: la biblioteca</span>Se quiere habilitar traslados entre todas las sedes construyendo la menor cantidad de minutos de rutas: es un MST.</div><figure><svg class="dibujo" viewBox="0 0 390 210" role="img" aria-label="MST de la red de sedes" xmlns="http://www.w3.org/2000/svg"><title>MST de la red de sedes</title><line class="arista" x1="53.4" y1="89.6" x2="116.6" y2="40.4"/><text class="peso" x="91.8" y="77.7" text-anchor="middle">4</text><line class="arista resaltada" x1="53.4" y1="110.4" x2="116.6" y2="159.6"/><text class="peso" x="78.2" y="147.7" text-anchor="middle">2</text><line class="arista resaltada" x1="130.0" y1="47.0" x2="130.0" y2="153.0"/><text class="peso" x="119.0" y="104.0" text-anchor="middle">1</text><line class="arista resaltada" x1="147.0" y1="30.0" x2="243.0" y2="30.0"/><text class="peso" x="195.0" y="45.0" text-anchor="middle">5</text><line class="arista" x1="141.6" y1="157.5" x2="248.4" y2="42.5"/><text class="peso" x="203.1" y="111.5" text-anchor="middle">8</text><line class="arista" x1="147.0" y1="170.0" x2="243.0" y2="170.0"/><text class="peso" x="195.0" y="185.0" text-anchor="middle">10</text><line class="arista resaltada" x1="260.0" y1="47.0" x2="260.0" y2="153.0"/><text class="peso" x="249.0" y="104.0" text-anchor="middle">2</text><line class="arista" x1="273.4" y1="40.4" x2="336.6" y2="89.6"/><text class="peso" x="298.2" y="77.7" text-anchor="middle">6</text><line class="arista resaltada" x1="273.4" y1="159.6" x2="336.6" y2="110.4"/><text class="peso" x="311.8" y="147.7" text-anchor="middle">3</text><g class="nodo"><circle cx="40.0" cy="100.0" r="17"/><text x="40.0" y="105.0" text-anchor="middle">A</text></g><g class="nodo"><circle cx="130.0" cy="30.0" r="17"/><text x="130.0" y="35.0" text-anchor="middle">B</text></g><g class="nodo"><circle cx="130.0" cy="170.0" r="17"/><text x="130.0" y="175.0" text-anchor="middle">C</text></g><g class="nodo"><circle cx="260.0" cy="30.0" r="17"/><text x="260.0" y="35.0" text-anchor="middle">D</text></g><g class="nodo"><circle cx="260.0" cy="170.0" r="17"/><text x="260.0" y="175.0" text-anchor="middle">E</text></g><g class="nodo"><circle cx="350.0" cy="100.0" r="17"/><text x="350.0" y="105.0" text-anchor="middle">F</text></g></svg><figcaption>En rojo, el árbol de expansión mínima de la red de sedes: 5 aristas, peso total 13.</figcaption></figure><p><strong>Propiedad del corte.</strong> Para cualquier partición de los vértices en dos grupos, la arista más liviana que cruza entre ellos pertenece a algún MST. Los dos algoritmos son voraces y se apoyan en ella:</p><ul><li><strong>Kruskal:</strong> ordena las aristas por peso y las agrega de menor a mayor <em>siempre que no formen un ciclo</em> con las ya elegidas. Para detectar ciclos usa una estructura <strong>Union-Find</strong> (conjuntos disjuntos). Costo <span class="mat">O(E log E)</span>, dominado por el ordenamiento.</li><li><strong>Prim:</strong> parte de un vértice y hace crecer un único árbol, agregando en cada paso la arista más liviana que lo conecta con un vértice nuevo. Con un montículo cuesta <span class="mat">O(E log V)</span>.</li></ul><p><strong>Union-Find</strong> mantiene una partición en conjuntos con dos operaciones: <code>buscar(x)</code> (representante del conjunto) y <code>unir(a, b)</code>. Con <em>compresión de caminos</em> y <em>unión por rango</em> cada operación cuesta <span class="mat">O(α(n))</span>, donde <span class="mat">α</span> (inversa de Ackermann) es menor que 5 para cualquier <em>n</em> imaginable.</p><p class="titulo-ej"><strong>Union-Find, Kruskal y Prim sobre la red de sedes</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>import heapq
+
+class UnionFind:
+    def __init__(self, elementos):
+        self.padre = {x: x for x in elementos}
+        self.rango = {x: 0 for x in elementos}
+
+    def buscar(self, x):
+        while self.padre[x] != x:
+            self.padre[x] = self.padre[self.padre[x]]     # compresión de caminos
+            x = self.padre[x]
+        return x
+
+    def unir(self, a, b):
+        ra, rb = self.buscar(a), self.buscar(b)
+        if ra == rb:
+            return False                                  # ya estaban conectados: formaría un ciclo
+        if self.rango[ra] &lt; self.rango[rb]:
+            ra, rb = rb, ra
+        self.padre[rb] = ra                               # el de menor rango cuelga del mayor
+        if self.rango[ra] == self.rango[rb]:
+            self.rango[ra] += 1
+        return True
+
+def kruskal(vertices, aristas):
+    uf, elegidas, total = UnionFind(vertices), [], 0
+    for u, v, w in sorted(aristas, key=lambda e: (e[2], e[0], e[1])):
+        if uf.unir(u, v):
+            elegidas.append((u, v, w))
+            total += w
+    return total, elegidas
+
+def prim(vertices, aristas, origen):
+    ady = {v: [] for v in vertices}
+    for u, v, w in aristas:
+        ady[u].append((v, w)); ady[v].append((u, w))
+    visto, total, elegidas = {origen}, 0, []
+    pq = [(w, origen, v) for v, w in ady[origen]]
+    heapq.heapify(pq)
+    while pq:
+        w, u, v = heapq.heappop(pq)
+        if v in visto:
+            continue
+        visto.add(v)
+        total += w
+        elegidas.append((u, v, w))
+        for x, wx in ady[v]:
+            if x not in visto:
+                heapq.heappush(pq, (wx, v, x))
+    return total, elegidas
+
+aristas = [(&quot;A&quot;,&quot;B&quot;,4), (&quot;A&quot;,&quot;C&quot;,2), (&quot;B&quot;,&quot;C&quot;,1), (&quot;B&quot;,&quot;D&quot;,5), (&quot;C&quot;,&quot;D&quot;,8),
+           (&quot;C&quot;,&quot;E&quot;,10), (&quot;D&quot;,&quot;E&quot;,2), (&quot;D&quot;,&quot;F&quot;,6), (&quot;E&quot;,&quot;F&quot;,3)]
+tk, ek = kruskal(&quot;ABCDEF&quot;, aristas)
+tp, ep = prim(&quot;ABCDEF&quot;, aristas, &quot;A&quot;)
+print(&quot;Kruskal:&quot;, ek, &quot;-&gt; peso&quot;, tk)
+print(&quot;Prim:   &quot;, ep, &quot;-&gt; peso&quot;, tp)
+assert tk == tp                                           # el peso mínimo es único aunque el árbol pudiera no serlo</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>sort EDGES by weight, ascending
+TOTAL = 0
+loop for each (U, V, W) in EDGES
+   if find(U) != find(V) then
+      union(U, V)
+      TOTAL = TOTAL + W
+      output (U, V)
+   end if
+end loop</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>Kruskal: [(&#x27;B&#x27;, &#x27;C&#x27;, 1), (&#x27;A&#x27;, &#x27;C&#x27;, 2), (&#x27;D&#x27;, &#x27;E&#x27;, 2), (&#x27;E&#x27;, &#x27;F&#x27;, 3), (&#x27;B&#x27;, &#x27;D&#x27;, 5)] -&gt; peso 13
+Prim:    [(&#x27;A&#x27;, &#x27;C&#x27;, 2), (&#x27;C&#x27;, &#x27;B&#x27;, 1), (&#x27;B&#x27;, &#x27;D&#x27;, 5), (&#x27;D&#x27;, &#x27;E&#x27;, 2), (&#x27;E&#x27;, &#x27;F&#x27;, 3)] -&gt; peso 13</code></pre></div><div class="nota"><strong>Observación.</strong> El <em>peso</em> mínimo es único, pero el <em>árbol</em> puede no serlo si hay aristas de igual peso. Cuando todos los pesos son distintos, el MST es único.</div></section>
+<section aria-labelledby="h-grafos-topo"><h3 id="grafos-topo"><span id="h-grafos-topo">5.6 Orden topológico</span></h3><div class="definicion"><strong>Orden topológico.</strong> Ordenamiento lineal de los vértices de un grafo <strong>dirigido acíclico</strong> tal que, para toda arista <span class="mat">u → v</span>, <span class="mat">u</span> aparece <em>antes</em> que <span class="mat">v</span>. Existe si y solo si el grafo no tiene ciclos; puede haber varios.</div><div class="hilo"><span class="etq-hilo">Hilo conductor: la biblioteca</span>El plan de estudios: A = Programación I, B = Matemática Discreta, C = Estructuras de Datos (requiere A y B), D = Algoritmos y E = Bases de Datos (requieren C), F = Proyecto Final (requiere D y E). Un orden topológico es un orden válido de cursado.</div><figure><svg class="dibujo" viewBox="0 0 300 300" role="img" aria-label="Correlatividades" xmlns="http://www.w3.org/2000/svg"><title>Correlatividades</title><defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M1 1 L9 5 L1 9 z"/></marker></defs><line class="arista" x1="158.5" y1="44.7" x2="243.9" y2="192.7" marker-end="url(#flecha)"/><line class="arista" x1="253.9" y1="107.0" x2="253.9" y2="190.0" marker-end="url(#flecha)"/><line class="arista" x1="239.2" y1="218.5" x2="167.3" y2="260.0" marker-end="url(#flecha)"/><line class="arista" x1="236.9" y1="210.0" x2="66.1" y2="210.0" marker-end="url(#flecha)"/><line class="arista" x1="141.5" y1="255.3" x2="56.1" y2="107.3" marker-end="url(#flecha)"/><line class="arista" x1="46.1" y1="193.0" x2="46.1" y2="110.0" marker-end="url(#flecha)"/><g class="nodo"><circle cx="150.0" cy="30.0" r="17"/><text x="150.0" y="35.0" text-anchor="middle">A</text></g><g class="nodo"><circle cx="253.9" cy="90.0" r="17"/><text x="253.9" y="95.0" text-anchor="middle">B</text></g><g class="nodo"><circle cx="253.9" cy="210.0" r="17"/><text x="253.9" y="215.0" text-anchor="middle">C</text></g><g class="nodo"><circle cx="150.0" cy="270.0" r="17"/><text x="150.0" y="275.0" text-anchor="middle">D</text></g><g class="nodo"><circle cx="46.1" cy="210.0" r="17"/><text x="46.1" y="215.0" text-anchor="middle">E</text></g><g class="nodo"><circle cx="46.1" cy="90.0" r="17"/><text x="46.1" y="95.0" text-anchor="middle">F</text></g></svg><figcaption>Cada flecha va del requisito a la materia que lo necesita.</figcaption></figure><p><strong>Algoritmo de Kahn.</strong> Se calcula el grado de entrada de cada vértice. Los de grado 0 (sin prerrequisitos pendientes) pasan a una cola; al sacar uno, se lo agrega al resultado y se descuenta 1 al grado de sus sucesores, encolando los que llegan a 0. Si al final quedaron vértices sin colocar, hay un <strong>ciclo</strong>. Costo <span class="mat">O(V + E)</span>. (La alternativa es un DFS que agrega cada vértice al terminar de explorarlo y luego invierte la lista.)</p><p class="titulo-ej"><strong>Algoritmo de Kahn y detección de ciclos</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>import heapq
+
+def orden_topologico(vertices, aristas):
+    &quot;&quot;&quot;Kahn; entre candidatos toma la etiqueta menor. Devuelve la lista o None si hay ciclo.&quot;&quot;&quot;
+    ady = {v: [] for v in vertices}
+    grado_entrada = {v: 0 for v in vertices}
+    for u, v in aristas:
+        ady[u].append(v)
+        grado_entrada[v] += 1
+    listos = [v for v in vertices if grado_entrada[v] == 0]
+    heapq.heapify(listos)
+    orden = []
+    while listos:
+        u = heapq.heappop(listos)
+        orden.append(u)
+        for v in ady[u]:
+            grado_entrada[v] -= 1
+            if grado_entrada[v] == 0:
+                heapq.heappush(listos, v)
+    return orden if len(orden) == len(vertices) else None
+
+plan = [(&quot;A&quot;,&quot;C&quot;), (&quot;B&quot;,&quot;C&quot;), (&quot;C&quot;,&quot;D&quot;), (&quot;C&quot;,&quot;E&quot;), (&quot;D&quot;,&quot;F&quot;), (&quot;E&quot;,&quot;F&quot;)]
+print(&quot;orden de cursado:&quot;, orden_topologico(&quot;ABCDEF&quot;, plan))
+
+# Si se agrega una correlatividad F -&gt; C se forma el ciclo C -&gt; D -&gt; F -&gt; C
+print(&quot;con F -&gt; C:&quot;, orden_topologico(&quot;ABCDEF&quot;, plan + [(&quot;F&quot;, &quot;C&quot;)]))</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>loop for each V in VERTICES
+   if INDEGREE[V] == 0 then Q.enqueue(V) end if
+end loop
+loop while NOT Q.isEmpty()
+   U = Q.dequeue()
+   output U
+   loop for each V adjacent to U
+      INDEGREE[V] = INDEGREE[V] - 1
+      if INDEGREE[V] == 0 then Q.enqueue(V) end if
+   end loop
+end loop</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>orden de cursado: [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;, &#x27;E&#x27;, &#x27;F&#x27;]
+con F -&gt; C: None</code></pre></div></section>
+<h2 id="bloque-6">Bloque 6 · Algoritmos asociados: búsqueda y ordenamiento</h2>
+<section aria-labelledby="h-busqueda"><h3 id="busqueda"><span id="h-busqueda">6.1 Búsqueda lineal y búsqueda binaria</span></h3><p>La <strong>búsqueda lineal</strong> examina los elementos uno por uno hasta encontrar el buscado: <span class="mat">O(n)</span>, funciona con cualquier colección y no exige orden. La <strong>búsqueda binaria</strong> exige un arreglo <strong>ordenado</strong> con acceso directo por índice: compara con el elemento del medio y descarta la mitad que no puede contenerlo.</p><p>Cada comparación reduce el espacio de búsqueda a la mitad, de modo que se necesitan a lo sumo <span class="mat">⌊log₂ n⌋ + 1</span> comparaciones: para <em>n</em> = 1.000.000 son 20, frente a un millón de la búsqueda lineal.</p><div class="hilo"><span class="etq-hilo">Hilo conductor: la biblioteca</span>El catálogo de libros ordenado por código es un arreglo ordenado: encontrar un libro entre un millón lleva a lo sumo 20 comparaciones.</div><p class="titulo-ej"><strong>Búsqueda binaria con su traza</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>def busqueda_binaria(a, x):
+    &quot;&quot;&quot;Devuelve (índice o -1, lista de posiciones examinadas). Precondición: a está ordenado.&quot;&quot;&quot;
+    lo, hi, pasos = 0, len(a) - 1, []
+    while lo &lt;= hi:                         # invariante: si x está, está en a[lo..hi]
+        medio = (lo + hi) // 2
+        pasos.append(medio)
+        if a[medio] == x:
+            return medio, pasos
+        if a[medio] &lt; x:
+            lo = medio + 1                  # descarta la mitad izquierda
+        else:
+            hi = medio - 1                  # descarta la mitad derecha
+    return -1, pasos
+
+a = [3, 8, 12, 17, 21, 26, 33, 40, 47, 52, 60]
+print(&quot;buscar 33:&quot;, busqueda_binaria(a, 33))
+print(&quot;buscar 3: &quot;, busqueda_binaria(a, 3))
+print(&quot;buscar 50:&quot;, busqueda_binaria(a, 50))
+
+import math
+for n in (10, 1000, 1_000_000):
+    peor = math.floor(math.log2(n)) + 1
+    print(f&quot;n = {n:&gt;9}: a lo sumo {peor} comparaciones&quot;)
+
+from bisect import bisect_left
+i = bisect_left(a, 33)
+print(&quot;bisect_left (biblioteca estándar):&quot;, i, a[i] == 33)</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>LOW = 0
+HIGH = N - 1
+FOUND = -1
+loop while LOW &lt;= HIGH AND FOUND == -1
+   MID = (LOW + HIGH) div 2
+   if A[MID] == X then
+      FOUND = MID
+   else if A[MID] &lt; X then
+      LOW = MID + 1
+   else
+      HIGH = MID - 1
+   end if
+end loop
+output FOUND</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>buscar 33: (6, [5, 8, 6])
+buscar 3:  (0, [5, 2, 0])
+buscar 50: (-1, [5, 8, 9])
+n =        10: a lo sumo 4 comparaciones
+n =      1000: a lo sumo 10 comparaciones
+n =   1000000: a lo sumo 20 comparaciones
+bisect_left (biblioteca estándar): 6 True</code></pre></div><div class="nota"><strong>Observación.</strong> Dos errores clásicos: usar la búsqueda binaria sobre datos <em>sin ordenar</em> (el resultado es incorrecto sin avisar) y escribir mal los límites (<code>lo &lt;= hi</code>, <code>medio ± 1</code>), lo que produce bucles infinitos. En lenguajes con enteros de ancho fijo, calcular el medio como <code>lo + (hi - lo) // 2</code> evita el desborde de <code>lo + hi</code>.</div></section>
+<section aria-labelledby="h-orden-elemental"><h3 id="orden-elemental"><span id="h-orden-elemental">6.2 Ordenamiento elemental: burbuja, selección e inserción</span></h3><p>Los tres son sencillos, no usan memoria extra y cuestan <span class="mat">O(n²)</span> en el caso general; sirven para entender las ideas y para arreglos pequeños.</p><ul><li><strong>Burbuja:</strong> recorre el arreglo intercambiando vecinos desordenados; tras cada pasada el mayor restante “flota” hasta su lugar al final.</li><li><strong>Selección:</strong> en cada paso elige el mínimo del tramo sin ordenar y lo coloca al comienzo. Hace a lo sumo <span class="mat">n − 1</span> intercambios.</li><li><strong>Inserción:</strong> mantiene un prefijo ordenado e inserta cada nuevo elemento en su lugar desplazando los mayores. Es muy rápido si los datos ya están casi ordenados.</li></ul><p>Estado del arreglo <code>[5, 2, 9, 1, 7]</code> tras cada pasada (para inserción, tras insertar el elemento siguiente al prefijo ordenado):</p><div class="tabla-wrap"><table class=""><thead><tr><th>Pasada</th><th>Burbuja</th><th>Selección</th><th>Inserción</th></tr></thead><tbody><tr><td>0</td><td>5 2 9 1 7</td><td>5 2 9 1 7</td><td>5 2 9 1 7</td></tr><tr><td>1</td><td>2 5 1 7 9</td><td>1 2 9 5 7</td><td>2 5 9 1 7</td></tr><tr><td>2</td><td>2 1 5 7 9</td><td>1 2 9 5 7</td><td>2 5 9 1 7</td></tr><tr><td>3</td><td>1 2 5 7 9</td><td>1 2 5 9 7</td><td>1 2 5 9 7</td></tr><tr><td>4</td><td>1 2 5 7 9</td><td>1 2 5 7 9</td><td>1 2 5 7 9</td></tr></tbody></table></div><p class="titulo-ej"><strong>Los tres algoritmos con contadores</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>def burbuja(a):
+    a = list(a)
+    comp = camb = 0
+    for pasada in range(len(a) - 1):
+        for j in range(len(a) - 1 - pasada):
+            comp += 1
+            if a[j] &gt; a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+                camb += 1
+    return a, comp, camb
+
+def seleccion(a):
+    a = list(a)
+    comp = camb = 0
+    for i in range(len(a) - 1):
+        m = i
+        for j in range(i + 1, len(a)):
+            comp += 1
+            if a[j] &lt; a[m]:
+                m = j
+        if m != i:
+            a[i], a[m] = a[m], a[i]
+            camb += 1
+    return a, comp, camb
+
+def insercion(a):
+    a = list(a)
+    comp = camb = 0
+    for i in range(1, len(a)):
+        x, j = a[i], i - 1
+        while j &gt;= 0:
+            comp += 1
+            if a[j] &gt; x:
+                a[j + 1] = a[j]               # desplaza
+                camb += 1
+                j -= 1
+            else:
+                break
+        a[j + 1] = x
+    return a, comp, camb
+
+entradas = {
+    &quot;ordenado    &quot;: list(range(1, 11)),
+    &quot;inverso     &quot;: list(range(10, 0, -1)),
+    &quot;mezclado    &quot;: [5, 2, 9, 1, 7, 3, 10, 4, 8, 6],
+}
+print(&quot;entrada       algoritmo   comparaciones  intercambios/desplazamientos&quot;)
+for nombre, datos in entradas.items():
+    for f in (burbuja, seleccion, insercion):
+        res, comp, camb = f(datos)
+        assert res == sorted(datos)
+        print(f&quot;{nombre}  {f.__name__:&lt;10}  {comp:&gt;8}  {camb:&gt;14}&quot;)</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>loop PASS from 0 to N - 2
+   loop J from 0 to N - 2 - PASS
+      if A[J] &gt; A[J + 1] then
+         TEMP = A[J]
+         A[J] = A[J + 1]
+         A[J + 1] = TEMP
+      end if
+   end loop
+end loop</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>entrada       algoritmo   comparaciones  intercambios/desplazamientos
+ordenado      burbuja           45               0
+ordenado      seleccion         45               0
+ordenado      insercion          9               0
+inverso       burbuja           45              45
+inverso       seleccion         45               5
+inverso       insercion         45              45
+mezclado      burbuja           45              18
+mezclado      seleccion         45               8
+mezclado      insercion         25              18</code></pre></div><div class="tabla-wrap"><table class=""><thead><tr><th></th><th>Burbuja</th><th>Selección</th><th>Inserción</th></tr></thead><tbody><tr><td>Mejor caso</td><td><span class="mat">O(n)</span> con corte anticipado; <span class="mat">O(n²)</span> sin él</td><td><span class="mat">O(n²)</span></td><td><span class="mat">O(n)</span> (ya ordenado)</td></tr><tr><td>Caso medio / peor</td><td><span class="mat">O(n²)</span></td><td><span class="mat">O(n²)</span></td><td><span class="mat">O(n²)</span></td></tr><tr><td>Intercambios</td><td>hasta <span class="mat">n(n−1)/2</span></td><td>a lo sumo <span class="mat">n − 1</span></td><td>desplazamientos = inversiones</td></tr><tr><td>Estable</td><td>sí</td><td>no (en su versión habitual)</td><td>sí</td></tr><tr><td>Espacio extra</td><td><span class="mat">O(1)</span></td><td><span class="mat">O(1)</span></td><td><span class="mat">O(1)</span></td></tr></tbody></table></div><div class="definicion"><strong>Estabilidad.</strong> Un ordenamiento es <strong>estable</strong> si los elementos con clave igual conservan su orden relativo original. Importa al ordenar por varios criterios sucesivos (por ejemplo, primero por título y luego por autor: el segundo orden debe respetar el primero).</div><details class="profundizar"><summary>Para profundizar: inversiones: lo que realmente mide el burbuja y la inserción</summary><p>Una <em>inversión</em> es un par <span class="mat">i < j</span> con <span class="mat">a[i] > a[j]</span>. Cada intercambio de vecinos del burbuja elimina exactamente una inversión, y cada desplazamiento de la inserción también; por eso ambos hacen tantas operaciones como inversiones tenga el arreglo: 0 si está ordenado, <span class="mat">n(n−1)/2</span> si está al revés. Esto explica que la inserción sea <span class="mat">O(n)</span> en datos casi ordenados.</p></details></section>
+<section aria-labelledby="h-orden-eficiente"><h3 id="orden-eficiente"><span id="h-orden-eficiente">6.3 Ordenamiento eficiente: merge sort, quicksort y heapsort</span></h3><p>Rompen la barrera cuadrática usando <em>divide y conquista</em> o una estructura auxiliar, y llegan a <span class="mat">O(n log n)</span>.</p><ul><li><strong>Merge sort:</strong> divide el arreglo en dos mitades, ordena cada una recursivamente y las <em>mezcla</em> en una pasada. Recurrencia <span class="mat">T(n) = 2T(n/2) + O(n)</span> → <span class="mat">Θ(n log n)</span> <em>siempre</em>. Es estable y usa <span class="mat">O(n)</span> de memoria extra.</li><li><strong>Quicksort:</strong> elige un <em>pivote</em>, <em>particiona</em> dejando los menores a su izquierda y los mayores a su derecha (el pivote queda en su posición final) y ordena recursivamente ambos lados. Promedio <span class="mat">O(n log n)</span>, in situ. Con mala suerte (pivote siempre el mínimo o el máximo, por ejemplo al tomar el último elemento de un arreglo ya ordenado) cae a <span class="mat">O(n²)</span>.</li><li><strong>Heapsort:</strong> construye un max-heap y extrae el máximo repetidamente (ver el montículo en la Teoría 2). <span class="mat">O(n log n)</span> garantizado, in situ, pero no estable.</li></ul><p class="titulo-ej"><strong>Merge sort y quicksort: contar comparaciones</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>def merge_sort(a):
+    &quot;&quot;&quot;Devuelve (lista ordenada, comparaciones realizadas).&quot;&quot;&quot;
+    if len(a) &lt;= 1:
+        return list(a), 0
+    m = len(a) // 2
+    izq, ci = merge_sort(a[:m])
+    der, cd = merge_sort(a[m:])
+    res, i, j, c = [], 0, 0, 0
+    while i &lt; len(izq) and j &lt; len(der):
+        c += 1
+        if izq[i] &lt;= der[j]:                  # &lt;= mantiene la estabilidad
+            res.append(izq[i]); i += 1
+        else:
+            res.append(der[j]); j += 1
+    res += izq[i:] + der[j:]
+    return res, ci + cd + c
+
+def quicksort(a, pivote=&quot;ultimo&quot;):
+    &quot;&quot;&quot;Quicksort in situ con partición de Lomuto. Devuelve (lista, comparaciones).&quot;&quot;&quot;
+    a, cuenta = list(a), [0]
+
+    def particionar(lo, hi):
+        if pivote == &quot;mediana3&quot;:              # mediana de primero, medio y último
+            medio = (lo + hi) // 2
+            tres = sorted([(a[lo], lo), (a[medio], medio), (a[hi], hi)])
+            p = tres[1][1]
+            a[p], a[hi] = a[hi], a[p]
+        piv, i = a[hi], lo - 1
+        for j in range(lo, hi):
+            cuenta[0] += 1
+            if a[j] &lt;= piv:
+                i += 1
+                a[i], a[j] = a[j], a[i]
+        a[i + 1], a[hi] = a[hi], a[i + 1]
+        return i + 1
+
+    def rec(lo, hi):
+        if lo &lt; hi:
+            p = particionar(lo, hi)
+            rec(lo, p - 1)
+            rec(p + 1, hi)
+    rec(0, len(a) - 1)
+    return a, cuenta[0]
+
+n = 64
+casos = {
+    &quot;ordenado&quot;: list(range(n)),
+    &quot;inverso&quot;:  list(range(n, 0, -1)),
+    &quot;mezclado&quot;: [(i * 37) % n for i in range(n)],      # permutación fija
+}
+print(f&quot;n = {n}   merge sort | quicksort (pivote último) | quicksort (mediana de 3)&quot;)
+for nombre, datos in casos.items():
+    ms, cm = merge_sort(datos)
+    q1, c1 = quicksort(datos, &quot;ultimo&quot;)
+    q2, c2 = quicksort(datos, &quot;mediana3&quot;)
+    assert ms == q1 == q2 == sorted(datos)
+    print(f&quot;{nombre:&lt;9} {cm:&gt;10}  {c1:&gt;26}  {c2:&gt;24}&quot;)
+print(&quot;n(n-1)/2 =&quot;, n * (n - 1) // 2, &quot;| n*log2(n) =&quot;, n * 6)</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>procedure quicksort(A, LOW, HIGH)
+   if LOW &lt; HIGH then
+      P = partition(A, LOW, HIGH)
+      quicksort(A, LOW, P - 1)
+      quicksort(A, P + 1, HIGH)
+   end if
+end procedure</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>n = 64   merge sort | quicksort (pivote último) | quicksort (mediana de 3)
+ordenado         192                        2016                       264
+inverso          192                        2016                       358
+mezclado         318                         311                       297
+n(n-1)/2 = 2016 | n*log2(n) = 384</code></pre></div><div class="nota"><strong>Observación.</strong> Con el pivote en el último elemento, un arreglo <em>ordenado</em> es el peor caso de quicksort (cerca de <span class="mat">n²/2</span> comparaciones), mientras que el merge sort no cambia. Tomar la mediana de tres o un pivote aleatorio evita ese caso en la práctica.</div><p><strong>¿Se puede ordenar más rápido que n log n?</strong> No con algoritmos que solo <em>comparan</em> elementos. Un algoritmo así equivale a un árbol de decisión binario cuyas hojas son las <span class="mat">n!</span> permutaciones posibles; un árbol binario con <span class="mat">n!</span> hojas tiene altura al menos <span class="mat">log₂(n!) = Θ(n log n)</span>. Para superarlo hay que no comparar: el <em>ordenamiento por conteo</em> y el <em>radix sort</em> aprovechan que las claves son enteros acotados y logran <span class="mat">O(n + k)</span>.</p><div class="tabla-wrap"><table class=""><thead><tr><th>Algoritmo</th><th>Mejor</th><th>Medio</th><th>Peor</th><th>Espacio extra</th><th>Estable</th></tr></thead><tbody><tr><td>Burbuja</td><td><span class="mat">O(n)</span></td><td><span class="mat">O(n²)</span></td><td><span class="mat">O(n²)</span></td><td><span class="mat">O(1)</span></td><td>sí</td></tr><tr><td>Selección</td><td><span class="mat">O(n²)</span></td><td><span class="mat">O(n²)</span></td><td><span class="mat">O(n²)</span></td><td><span class="mat">O(1)</span></td><td>no</td></tr><tr><td>Inserción</td><td><span class="mat">O(n)</span></td><td><span class="mat">O(n²)</span></td><td><span class="mat">O(n²)</span></td><td><span class="mat">O(1)</span></td><td>sí</td></tr><tr><td>Merge sort</td><td><span class="mat">O(n log n)</span></td><td><span class="mat">O(n log n)</span></td><td><span class="mat">O(n log n)</span></td><td><span class="mat">O(n)</span></td><td>sí</td></tr><tr><td>Quicksort</td><td><span class="mat">O(n log n)</span></td><td><span class="mat">O(n log n)</span></td><td><span class="mat">O(n²)</span></td><td><span class="mat">O(log n)</span> (pila)</td><td>no</td></tr><tr><td>Heapsort</td><td><span class="mat">O(n log n)</span></td><td><span class="mat">O(n log n)</span></td><td><span class="mat">O(n log n)</span></td><td><span class="mat">O(1)</span></td><td>no</td></tr></tbody></table></div><p>En la práctica, el <code>sorted()</code> de Python usa <em>Timsort</em>, un híbrido de merge sort e inserción que explota los tramos ya ordenados: estable, <span class="mat">O(n log n)</span> en el peor caso y <span class="mat">O(n)</span> si los datos ya están ordenados.</p></section>
+<section aria-labelledby="h-mapa"><h3 id="mapa"><span id="h-mapa">6.4 Cierre: cómo elegir una estructura</span></h3><p>Resumen de costos de las estructuras estudiadas, con <em>n</em> elementos:</p><div class="tabla-wrap"><table class=""><thead><tr><th>Estructura</th><th>Acceso por posición</th><th>Buscar valor</th><th>Insertar</th><th>Eliminar</th><th>Notas</th></tr></thead><tbody><tr><td>Arreglo</td><td><span class="mat">O(1)</span></td><td><span class="mat">O(n)</span> (<span class="mat">O(log n)</span> si ordenado)</td><td><span class="mat">O(n)</span> (final: <span class="mat">O(1)</span> amort.)</td><td><span class="mat">O(n)</span></td><td>memoria contigua</td></tr><tr><td>Lista enlazada</td><td><span class="mat">O(n)</span></td><td><span class="mat">O(n)</span></td><td><span class="mat">O(1)</span> (con el nodo / al inicio)</td><td><span class="mat">O(1)</span> (con el nodo)</td><td>sin desplazar elementos</td></tr><tr><td>Pila / cola</td><td>—</td><td><span class="mat">O(n)</span></td><td><span class="mat">O(1)</span></td><td><span class="mat">O(1)</span> (en su extremo)</td><td>LIFO / FIFO</td></tr><tr><td>ABB (sin balancear)</td><td>—</td><td><span class="mat">O(h)</span>, hasta <span class="mat">O(n)</span></td><td><span class="mat">O(h)</span></td><td><span class="mat">O(h)</span></td><td>recorrido inorden ordenado</td></tr><tr><td>AVL / Rojo-Negro</td><td>—</td><td><span class="mat">O(log n)</span></td><td><span class="mat">O(log n)</span></td><td><span class="mat">O(log n)</span></td><td>garantizado; orden y rangos</td></tr><tr><td>Montículo</td><td>—</td><td><span class="mat">O(n)</span></td><td><span class="mat">O(log n)</span></td><td><span class="mat">O(log n)</span> (solo la raíz)</td><td>mínimo/máximo en <span class="mat">O(1)</span></td></tr><tr><td>Tabla hash</td><td>—</td><td><span class="mat">O(1)</span> medio</td><td><span class="mat">O(1)</span> medio</td><td><span class="mat">O(1)</span> medio</td><td>sin orden</td></tr><tr><td>Árbol B / B+</td><td>—</td><td><span class="mat">O(log n)</span></td><td><span class="mat">O(log n)</span></td><td><span class="mat">O(log n)</span></td><td>pocos accesos a disco</td></tr><tr><td>Trie</td><td>—</td><td><span class="mat">O(L)</span></td><td><span class="mat">O(L)</span></td><td><span class="mat">O(L)</span></td><td>prefijos; <span class="mat">L</span> = longitud de la clave</td></tr></tbody></table></div><p><strong>Preguntas que ayudan a decidir:</strong></p><ul><li>¿Se busca por <em>clave exacta</em> y no importa el orden? → <strong>tabla hash</strong>.</li><li>¿Hace falta recorrer en orden, hallar el siguiente o consultar <em>rangos</em>? → <strong>árbol balanceado</strong> (o una lista ordenada si casi no hay modificaciones).</li><li>¿Siempre interesa el menor o el mayor, con inserciones continuas? → <strong>montículo</strong>.</li><li>¿El orden de atención es de llegada o inverso? → <strong>cola</strong> o <strong>pila</strong>.</li><li>¿Los datos viven en disco o son enormes? → <strong>árbol B+</strong>.</li><li>¿Se consultan prefijos de cadenas? → <strong>trie</strong>.</li><li>¿Hay relaciones arbitrarias entre elementos (redes, dependencias, rutas)? → <strong>grafo</strong>, con lista de adyacencia si es disperso.</li><li>¿Se accede por posición y apenas se inserta en el medio? → <strong>arreglo</strong>.</li></ul><div class="hilo"><span class="etq-hilo">Hilo conductor: la biblioteca</span>La biblioteca usó <em>cada</em> estructura del curso: un arreglo ordenado para el catálogo (búsqueda binaria), un árbol AVL para el índice en memoria, un árbol B+ para el índice en disco, una tabla hash para el ISBN, un trie para el autocompletado, una cola para el mostrador, una pila para deshacer, un montículo para las reservas urgentes y un grafo para la red de sedes. Ninguna estructura es la mejor: cada una gana en algo y pierde en algo.</div><div class="nota"><strong>Observación.</strong> Ahora practicá: la <a href="practica-dinamica.html">práctica dinámica</a> genera preguntas nuevas en cada intento y la <a href="practica-estatica.html">práctica estática</a> trae ejercicios graduales con solución desarrollada.</div></section>
+<p style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem"><a href="teoria-2.html">← Teoría 2: Árboles, montículos y tablas hash</a> <a href="practica-dinamica.html">Práctica dinámica: Autoevaluación con preguntas que cambian →</a></p>
+</main>
+</div>
+<footer class="pie">Material de estudio · los ejemplos de Python de la teoría se ejecutan al generar el sitio.</footer>
+
+</body>
+</html>

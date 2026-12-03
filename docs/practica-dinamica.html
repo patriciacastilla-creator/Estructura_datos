@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica dinámica · Estructuras de Datos</title>
+<meta name="description" content="Curso de estructuras de datos: teoría con ejemplos en Python y pseudocódigo IB, y prácticas graduales.">
+<link rel="stylesheet" href="assets/style.css">
+
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cabecera"><div class="cabecera-interior">
+<a class="marca" href="index.html">Estructuras de Datos</a>
+<nav class="principal" aria-label="Principal"><a href="index.html">Teoría 1</a><a href="teoria-2.html">Teoría 2</a><a href="teoria-3.html">Teoría 3</a><a href="practica-dinamica.html" aria-current="page">Práctica dinámica</a><a href="practica-estatica.html">Práctica estática</a></nav>
+</div></header>
+<div class="contenedor una-columna">
+
+<main id="contenido">
+<h1>Práctica dinámica</h1>
+<p class="bajada">Escribí tus respuestas y, al terminar, la página te muestra en qué te equivocaste y cuál era la respuesta correcta. Si lo intentás de nuevo, las preguntas son otras.</p>
+
+<div class="bloque-intro">
+<p><strong>Cómo funciona.</strong> Elegí el tema, el nivel y la cantidad de preguntas. Algunas preguntas son conceptuales y otras son ejercicios con <em>datos al azar</em> (cada intento tiene números, árboles y grafos distintos). Los niveles repiten los mismos temas con dificultad creciente: <span class="etiqueta nivel1">Nivel 1 · conceptos</span> <span class="etiqueta nivel2">Nivel 2 · aplicar</span> <span class="etiqueta nivel3">Nivel 3 · analizar</span></p>
+<p>Al escribir secuencias (por ejemplo un recorrido) separá los valores con comas o espacios: <code>50, 30, 20</code>. Para posiciones vacías en una tabla usá <code>_</code>. No importan mayúsculas ni tildes.</p>
+</div>
+
+<section id="config" class="panel" aria-label="Configuración">
+<div class="config">
+<div><label class="campo" for="sel-bloque">Tema</label>
+<select id="sel-bloque"><option value="0">Todos los bloques</option><option value="1">Bloque 1 · Fundamentos: memoria, TDA, complejidad y recursión</option><option value="2">Bloque 2 · Estructuras lineales: arreglos, listas, pilas y colas</option><option value="3">Bloque 3 · Árboles: binarios, ABB, AVL, rojo-negro, heaps, B y tries</option><option value="4">Bloque 4 · Tablas hash, conjuntos y diccionarios</option><option value="5">Bloque 5 · Grafos</option><option value="6">Bloque 6 · Búsqueda y ordenamiento</option></select></div>
+<div><label class="campo" for="sel-nivel">Nivel</label>
+<select id="sel-nivel">
+<option value="0">Progresivo (de fácil a difícil)</option>
+<option value="1">Solo nivel 1 · conceptos</option>
+<option value="2">Solo nivel 2 · aplicar</option>
+<option value="3">Solo nivel 3 · analizar</option>
+</select></div>
+<div><label class="campo" for="sel-cant">Cantidad de preguntas</label>
+<select id="sel-cant"><option>10</option><option selected>15</option><option>20</option></select></div>
+</div>
+<div class="acciones"><button type="button" id="btn-empezar">Empezar práctica</button></div>
+<p class="progreso" id="msg-config" aria-live="polite"></p>
+</section>
+
+<section id="zona-preguntas" hidden aria-label="Preguntas">
+<p class="progreso" id="progreso" aria-live="polite"></p>
+<form id="form-quiz" autocomplete="off" novalidate>
+<div id="lista-preguntas"></div>
+<div class="acciones">
+<button type="submit" id="btn-corregir">Corregir mis respuestas</button>
+<button type="button" class="secundario" id="btn-cancelar">Cambiar configuración</button>
+</div>
+</form>
+</section>
+
+<section id="zona-resultados" hidden aria-label="Resultados" tabindex="-1">
+<div class="panel">
+<div class="puntaje" id="puntaje"></div>
+<div class="barra" aria-hidden="true"><span id="barra-ok" style="width:0%"></span></div>
+<p id="texto-nota"></p>
+<div id="temas-fallo"></div>
+<div class="acciones">
+<button type="button" id="btn-reintentar">Intentar de nuevo con otras preguntas</button>
+<button type="button" class="secundario" id="btn-config2">Cambiar configuración</button>
+</div>
+</div>
+<h2>Revisión de cada pregunta</h2>
+<div id="lista-resultados"></div>
+</section>
+
+<noscript><p class="nota">Esta página necesita JavaScript para generar las preguntas.</p></noscript>
+
+<p style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem"><a href="teoria-3.html">← Teoría 3: Grafos, búsqueda y ordenamiento</a> <a href="practica-estatica.html">Práctica estática: Ejercicios graduales con solución →</a></p>
+</main>
+</div>
+<footer class="pie">Material de estudio · los ejemplos de Python de la teoría se ejecutan al generar el sitio.</footer>
+<script src="assets/algos.js"></script><script src="assets/banco.js"></script><script src="assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoría 1 · Fundamentos y estructuras lineales · Estructuras de Datos</title>
+<meta name="description" content="Curso de estructuras de datos: teoría con ejemplos en Python y pseudocódigo IB, y prácticas graduales.">
+<link rel="stylesheet" href="assets/style.css">
+
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cabecera"><div class="cabecera-interior">
+<a class="marca" href="index.html">Estructuras de Datos</a>
+<nav class="principal" aria-label="Principal"><a href="index.html" aria-current="page">Teoría 1</a><a href="teoria-2.html">Teoría 2</a><a href="teoria-3.html">Teoría 3</a><a href="practica-dinamica.html">Práctica dinámica</a><a href="practica-estatica.html">Práctica estática</a></nav>
+</div></header>
+<div class="contenedor">
+<aside class="indice" aria-label="Índice de la página"><h2>En esta página</h2><ol><li class="grupo"><a href="#bloque-1">Bloque 1 · Fundamentos y análisis de algoritmos</a></li><li><a href="#estructuras-datos">1.1 ¿Qué es una estructura de datos?</a></li><li><a href="#tda">1.2 Tipos de Datos Abstractos (TDA)</a></li><li><a href="#memoria">1.3 Gestión de memoria: estática, dinámica, punteros y recolección</a></li><li><a href="#complejidad">1.4 Complejidad computacional y notación asintótica</a></li><li><a href="#recursividad">1.5 Recursividad y la pila de llamadas</a></li><li class="grupo"><a href="#bloque-2">Bloque 2 · Estructuras lineales</a></li><li><a href="#arreglos">2.1 Arreglos, matrices y arreglos dinámicos</a></li><li><a href="#listas">2.2 Listas enlazadas: simples, dobles y circulares</a></li><li><a href="#pilas">2.3 Pilas (LIFO)</a></li><li><a href="#colas">2.4 Colas (FIFO), colas circulares, deques y colas de prioridad</a></li></ol></aside>
+<main id="contenido">
+<h1>Teoría 1 · Fundamentos y estructuras lineales</h1><p class="bajada">De la idea de estructura de datos al análisis de algoritmos, y de allí a arreglos, listas, pilas y colas.</p>
+
+<div class="bloque-intro">
+<p><strong>Cómo leer este material.</strong> Las tres páginas de teoría van de lo general a lo particular:
+esta página fija las <em>ideas base</em> (qué es una estructura de datos, cómo se mide un algoritmo) y estudia las
+estructuras <em>lineales</em>; la Teoría 2 pasa a las no lineales jerárquicas (árboles) y a las tablas hash; la Teoría 3 cierra con grafos,
+búsqueda y ordenamiento.</p>
+<p><strong>Un mismo hilo.</strong> Todos los ejemplos pertenecen a una <em>biblioteca universitaria</em>: catálogo, fila de préstamos,
+historial de consultas, red de bibliotecas, orden de lectura de materias. Verás los mismos datos reaparecer con estructuras distintas, para que la
+comparación sea concreta.</p>
+<p><strong>Dos notaciones.</strong> Cada algoritmo importante aparece en <strong>Python</strong> (código que se ejecutó de verdad al generar esta página;
+la salida mostrada es la real) y en <strong>pseudocódigo estilo IB</strong> (<code>loop</code>, <code>if … then … end if</code>, <code>output</code>).</p>
+</div>
+
+<h2 id="bloque-1">Bloque 1 · Fundamentos y análisis de algoritmos</h2>
+<section aria-labelledby="h-estructuras-datos"><h3 id="estructuras-datos"><span id="h-estructuras-datos">1.1 ¿Qué es una estructura de datos?</span></h3><p>Un programa es, en esencia, <strong>datos + algoritmos</strong>. Una <strong>estructura de datos</strong> es una forma concreta de organizar datos en memoria para que ciertas operaciones (buscar, insertar, borrar, recorrer) sean eficientes. No existe una estructura “mejor” en general: cada una acelera unas operaciones y encarece otras. Elegir bien es el centro de la materia.</p><div class="hilo"><span class="etq-hilo">Hilo conductor: la biblioteca</span>La biblioteca necesita <em>buscar</em> un libro por título, <em>atender</em> a los socios en orden de llegada, <em>deshacer</em> la última consulta y <em>planificar</em> una ruta entre sedes. Son cuatro problemas distintos: arreglos/árboles/hash, una cola, una pila y un grafo, respectivamente.</div><div class="definicion"><strong>Clasificación general.</strong> <strong>Lineales</strong> (cada elemento tiene un único sucesor: arreglos, listas, pilas, colas) y <strong>no lineales</strong> (un elemento se relaciona con varios: árboles, grafos). Por la forma de reservar memoria, <strong>estáticas</strong> (tamaño fijo al crearse) y <strong>dinámicas</strong> (crecen y decrecen en ejecución).</div><div class="tabla-wrap"><table class=""><thead><tr><th>Estructura</th><th>Tipo</th><th>Memoria</th><th>Fuerte en…</th><th>Débil en…</th></tr></thead><tbody><tr><td>Arreglo</td><td>Lineal</td><td>Contigua</td><td>Acceso por índice</td><td>Insertar/borrar en el medio</td></tr><tr><td>Lista enlazada</td><td>Lineal</td><td>Dispersa (nodos)</td><td>Insertar/borrar con el nodo a mano</td><td>Acceso por posición</td></tr><tr><td>Pila / Cola</td><td>Lineal</td><td>Cualquiera</td><td>Orden LIFO / FIFO en O(1)</td><td>Buscar un elemento cualquiera</td></tr><tr><td>Árbol de búsqueda</td><td>No lineal</td><td>Dispersa</td><td>Búsqueda ordenada en O(log n)</td><td>Se degrada si se desbalancea</td></tr><tr><td>Tabla hash</td><td>—</td><td>Contigua + cadenas</td><td>Búsqueda por clave en O(1) medio</td><td>No guarda orden</td></tr><tr><td>Grafo</td><td>No lineal</td><td>Matriz o listas</td><td>Modelar redes y relaciones</td><td>Algoritmos más costosos</td></tr></tbody></table></div></section>
+<section aria-labelledby="h-tda"><h3 id="tda"><span id="h-tda">1.2 Tipos de Datos Abstractos (TDA)</span></h3><div class="definicion"><strong>TDA.</strong> Un <strong>Tipo de Dato Abstracto</strong> es un modelo matemático de datos junto con el conjunto de operaciones que se pueden realizar sobre ellos, definido <em>sin</em> decir cómo se implementa.</div><p>Dos ideas lo sostienen:</p><ul><li><strong>Separación entre interfaz e implementación.</strong> La interfaz dice <em>qué</em> hace cada operación y bajo qué condiciones (precondiciones y poscondiciones); la implementación decide <em>cómo</em>.</li><li><strong>Encapsulamiento.</strong> El estado interno queda oculto; el código cliente solo usa la interfaz. Así se puede cambiar la implementación (por ejemplo, de lista a deque) sin tocar a los clientes.</li></ul><p class="titulo-ej"><strong>Un mismo cliente, dos implementaciones</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>from abc import ABC, abstractmethod
+from collections import deque
+
+class ColaPrestamos(ABC):
+    &quot;&quot;&quot;Interfaz del TDA Cola: qué se puede hacer, no cómo.&quot;&quot;&quot;
+    @abstractmethod
+    def encolar(self, socio): ...
+    @abstractmethod
+    def desencolar(self): ...
+    @abstractmethod
+    def esta_vacia(self): ...
+
+class ColaConLista(ColaPrestamos):
+    def __init__(self): self._datos = []
+    def encolar(self, socio): self._datos.append(socio)
+    def desencolar(self): return self._datos.pop(0)      # O(n): desplaza todo
+    def esta_vacia(self): return not self._datos
+
+class ColaConDeque(ColaPrestamos):
+    def __init__(self): self._datos = deque()
+    def encolar(self, socio): self._datos.append(socio)
+    def desencolar(self): return self._datos.popleft()   # O(1)
+    def esta_vacia(self): return not self._datos
+
+def atender(cola):
+    &quot;&quot;&quot;Código cliente: no sabe (ni le importa) cómo está implementada la cola.&quot;&quot;&quot;
+    for socio in (&quot;Ana&quot;, &quot;Luis&quot;, &quot;Marta&quot;):
+        cola.encolar(socio)
+    orden = []
+    while not cola.esta_vacia():
+        orden.append(cola.desencolar())
+    return orden
+
+for implementacion in (ColaConLista(), ColaConDeque()):
+    print(type(implementacion).__name__, &quot;-&gt;&quot;, atender(implementacion))</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>// Interfaz del TDA Cola (el &quot;qué&quot;)
+//   Q.enqueue(ITEM)   agrega al final
+//   Q.dequeue()       quita y devuelve el primero
+//   Q.isEmpty()       true si no hay elementos
+
+Q = new Queue()
+Q.enqueue(&quot;Ana&quot;)
+Q.enqueue(&quot;Luis&quot;)
+Q.enqueue(&quot;Marta&quot;)
+loop while NOT Q.isEmpty()
+   output Q.dequeue()
+end loop</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>ColaConLista -&gt; [&#x27;Ana&#x27;, &#x27;Luis&#x27;, &#x27;Marta&#x27;]
+ColaConDeque -&gt; [&#x27;Ana&#x27;, &#x27;Luis&#x27;, &#x27;Marta&#x27;]</code></pre></div><div class="nota"><strong>Observación.</strong> Ambas clases cumplen la misma interfaz pero tienen costos distintos: <code>pop(0)</code> en una lista de Python es <span class="mat">O(n)</span> y <code>popleft()</code> de un deque es <span class="mat">O(1)</span>. Por eso el TDA fija el <em>contrato</em> y la implementación fija el <em>rendimiento</em>.</div></section>
+<section aria-labelledby="h-memoria"><h3 id="memoria"><span id="h-memoria">1.3 Gestión de memoria: estática, dinámica, punteros y recolección</span></h3><p>Un programa dispone de tres zonas principales: <strong>estática</strong> (variables globales, tamaño conocido al compilar), <strong>pila de ejecución</strong> (variables locales y llamadas, reservada y liberada automáticamente al entrar y salir de funciones) y <strong>heap o memoria dinámica</strong> (se reserva en ejecución y su tamaño puede crecer).</p><div class="definicion"><strong>Puntero / referencia.</strong> Un <strong>puntero</strong> guarda la dirección de otro dato. Un <strong>referencia</strong> es un puntero con garantías del lenguaje (no se puede hacer aritmética con ella). En Python todas las variables son referencias a objetos del heap.</div><div class="tabla-wrap"><table class=""><thead><tr><th></th><th>Memoria estática</th><th>Memoria dinámica</th></tr></thead><tbody><tr><td>Tamaño</td><td>Fijo, conocido antes de ejecutar</td><td>Variable, se decide en ejecución</td></tr><tr><td>Ejemplo</td><td><code>int a[100]</code> en C</td><td><code>malloc</code> en C, <code>new</code> en Java, listas de Python</td></tr><tr><td>Ventaja</td><td>Rápida, sin fragmentación</td><td>Flexible: se usa lo que se necesita</td></tr><tr><td>Riesgo</td><td>Desperdicio o desborde</td><td>Fugas, punteros colgantes, fragmentación</td></tr><tr><td>Liberación</td><td>Automática</td><td>Manual (C/C++) o recolector de basura (Java, Python)</td></tr></tbody></table></div><p>En lenguajes sin recolector, olvidar liberar memoria produce <strong>fugas</strong>; usar un puntero ya liberado produce <strong>punteros colgantes</strong>. Un <strong>recolector de basura</strong> (garbage collector) libera automáticamente los objetos que ya no son alcanzables. CPython usa principalmente <strong>conteo de referencias</strong> (un objeto se libera cuando su contador llega a cero) más un recolector de ciclos para estructuras que se referencian entre sí.</p><p class="titulo-ej"><strong>Referencias y liberación automática</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>import weakref
+
+class Libro:
+    def __init__(self, titulo):
+        self.titulo = titulo
+
+a = Libro(&quot;Estructuras de Datos&quot;)
+ref = weakref.ref(a)      # referencia débil: no impide la liberación
+b = a                     # segunda referencia al MISMO objeto
+print(&quot;a is b:&quot;, a is b)
+del a
+print(&quot;tras del a, sigue vivo:&quot;, ref() is not None)   # b todavía lo referencia
+del b
+print(&quot;tras del b, liberado:  &quot;, ref() is None)       # contador de referencias = 0</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>a is b: True
+tras del a, sigue vivo: True
+tras del b, liberado:   True</code></pre></div><p class="titulo-ej"><strong>Alias frente a copia</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>estante1 = [1, 2, 3]
+estante2 = estante1        # ALIAS: dos nombres, una sola lista
+estante2.append(4)
+print(&quot;estante1:&quot;, estante1)
+
+copia = estante1.copy()    # copia superficial: lista nueva
+copia.append(5)
+print(&quot;estante1:&quot;, estante1, &quot;| copia:&quot;, copia)</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>estante1: [1, 2, 3, 4]
+estante1: [1, 2, 3, 4] | copia: [1, 2, 3, 4, 5]</code></pre></div><div class="nota"><strong>Observación.</strong> El aliasing explica la mayoría de los errores al trabajar con listas enlazadas y árboles: asignar un nodo a otra variable <em>no</em> lo copia, solo agrega otra forma de llegar a él.</div></section>
+<section aria-labelledby="h-complejidad"><h3 id="complejidad"><span id="h-complejidad">1.4 Complejidad computacional y notación asintótica</span></h3><p>Medir tiempos con un cronómetro depende de la máquina y del lenguaje. El análisis de algoritmos mide, en cambio, cuántas <strong>operaciones elementales</strong> se hacen en función del tamaño de la entrada <em>n</em>, y se interesa por cómo <em>crece</em> esa cantidad cuando <em>n</em> es grande.</p><div class="definicion"><strong>Notación O (cota superior).</strong> <span class="mat">f(n) = O(g(n))</span> si existen constantes <span class="mat">c > 0</span> y <span class="mat">n₀</span> tales que <span class="mat">f(n) ≤ c·g(n)</span> para todo <span class="mat">n ≥ n₀</span>.</div><div class="definicion"><strong>Notación Ω (cota inferior).</strong> <span class="mat">f(n) = Ω(g(n))</span> si existen <span class="mat">c > 0</span> y <span class="mat">n₀</span> tales que <span class="mat">f(n) ≥ c·g(n)</span> para todo <span class="mat">n ≥ n₀</span>.</div><div class="definicion"><strong>Notación Θ (cota ajustada).</strong> <span class="mat">f(n) = Θ(g(n))</span> si <span class="mat">f(n) = O(g(n))</span> y <span class="mat">f(n) = Ω(g(n))</span>. El algoritmo crece exactamente al ritmo de <span class="mat">g</span>, salvo constantes.</div><p><strong>Ejemplo.</strong> <span class="mat">f(n) = 3n² + 5n + 2</span> es <span class="mat">O(n²)</span>: para <span class="mat">n ≥ 1</span> vale <span class="mat">5n ≤ 5n²</span> y <span class="mat">2 ≤ 2n²</span>, luego <span class="mat">f(n) ≤ 3n² + 5n² + 2n² = 10n²</span>; se toma <span class="mat">c = 10</span>, <span class="mat">n₀ = 1</span>. Los términos de menor orden y las constantes se descartan.</p><p class="titulo-ej"><strong>Comprobación numérica de la cota (no es una demostración)</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>f = lambda n: 3 * n**2 + 5 * n + 2
+c, n0 = 10, 1
+print(&quot;f(n) &lt;= 10 n^2 para todo n &gt;= 1 (hasta 20000):&quot;,
+      all(f(n) &lt;= c * n**2 for n in range(n0, 20001)))
+print(&quot;f(n) / n^2 cuando n crece:&quot;, [round(f(n) / n**2, 3) for n in (10, 100, 1000, 10000)])</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>f(n) &lt;= 10 n^2 para todo n &gt;= 1 (hasta 20000): True
+f(n) / n^2 cuando n crece: [3.52, 3.05, 3.005, 3.001]</code></pre></div><p><strong>Mejor, medio y peor caso.</strong> Un mismo algoritmo puede comportarse distinto según la entrada. La búsqueda lineal lo muestra:</p><p class="titulo-ej"><strong>Búsqueda lineal: mejor, medio y peor caso</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>def busqueda_lineal(a, x):
+    comparaciones = 0
+    for i, v in enumerate(a):
+        comparaciones += 1
+        if v == x:
+            return i, comparaciones
+    return -1, comparaciones
+
+datos = list(range(1, 101))
+print(&quot;mejor caso   (x=1):   &quot;, busqueda_lineal(datos, 1))
+print(&quot;caso medio   (x=50):  &quot;, busqueda_lineal(datos, 50))
+print(&quot;peor caso    (x=100): &quot;, busqueda_lineal(datos, 100))
+print(&quot;no está      (x=0):   &quot;, busqueda_lineal(datos, 0))</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>// A es un arreglo de N elementos
+found = -1
+I = 0
+loop while I &lt; N AND found == -1
+   if A[I] == X then
+      found = I
+   end if
+   I = I + 1
+end loop
+output found</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>mejor caso   (x=1):    (0, 1)
+caso medio   (x=50):   (49, 50)
+peor caso    (x=100):  (99, 100)
+no está      (x=0):    (-1, 100)</code></pre></div><p>Mejor caso <span class="mat">Θ(1)</span>; peor caso <span class="mat">Θ(n)</span>; caso medio (si <em>x</em> está y es equiprobable) ≈ <span class="mat">(n+1)/2</span> comparaciones, también <span class="mat">Θ(n)</span>. Al decir “el algoritmo es O(n)” sin más, se habla del peor caso.</p><p><strong>Complejidad espacial.</strong> Se mide de forma análoga la memoria <em>extra</em> que usa el algoritmo (sin contar la entrada). Ordenar “in situ” usa <span class="mat">O(1)</span> de espacio extra; el merge sort usa <span class="mat">O(n)</span>.</p><p><strong>Cómo contar.</strong> Un bucle simple de <em>n</em> vueltas aporta <span class="mat">n</span>; bucles anidados multiplican; secuencias suman y se queda el término dominante; un bucle que duplica la variable aporta <span class="mat">log₂ n</span>.</p><p class="titulo-ej"><strong>Contar operaciones: bucles anidados y bucles que duplican</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>def triangular(n):
+    ops = 0
+    for i in range(n):
+        for j in range(i):      # el bucle interno depende de i
+            ops += 1
+    return ops
+
+def logaritmico(n):
+    ops, i = 0, 1
+    while i &lt; n:
+        i *= 2                  # se duplica: log2(n) vueltas
+        ops += 1
+    return ops
+
+print(&quot;n   triangular   n(n-1)/2&quot;)
+for n in (10, 20, 40, 80):
+    print(f&quot;{n:&lt;4}{triangular(n):&lt;13}{n*(n-1)//2}&quot;)
+print(&quot;n -&gt; vueltas del bucle que duplica:&quot;, [(n, logaritmico(n)) for n in (16, 1000, 1_000_000)])</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>n   triangular   n(n-1)/2
+10  45           45
+20  190          190
+40  780          780
+80  3160         3160
+n -&gt; vueltas del bucle que duplica: [(16, 4), (1000, 10), (1000000, 20)]</code></pre></div><p>Al duplicar <em>n</em>, el triangular multiplica las operaciones por ≈ 4 (comportamiento cuadrático); el logarítmico solo suma 1 vuelta.</p><div class="tabla-wrap"><table class=""><thead><tr><th>Función</th><th>n = 10</th><th>n = 100</th><th>n = 1.000</th><th>n = 1.000.000</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr><tr><td>log₂ n</td><td>3.3</td><td>6.6</td><td>10.0</td><td>19.9</td></tr><tr><td>n</td><td>10</td><td>100</td><td>1.000</td><td>1.000.000</td></tr><tr><td>n log₂ n</td><td>33</td><td>664</td><td>9.966</td><td>19.931.569</td></tr><tr><td>n²</td><td>100</td><td>10.000</td><td>1.000.000</td><td>1.000.000.000.000</td></tr><tr><td>2ⁿ</td><td>1.024</td><td>≈ 1.3e+30</td><td>≈ 1.1e+301</td><td>inabarcable</td></tr></tbody></table></div><div class="nota"><strong>Observación.</strong> Con <span class="mat">n = 10⁶</span>, un algoritmo <span class="mat">O(n²)</span> hace del orden de 10¹² operaciones; uno <span class="mat">O(n log n)</span>, unas 2·10⁷. Esa diferencia, y no la velocidad de la máquina, decide si un programa es utilizable.</div><details class="profundizar"><summary>Para profundizar: la jerarquía de clases y las propiedades útiles</summary><p>Orden creciente: <span class="mat">1 < log n < √n < n < n log n < n² < n³ < 2ⁿ < n!</span>. Propiedades: si <span class="mat">f = O(g)</span> y <span class="mat">g = O(h)</span> entonces <span class="mat">f = O(h)</span> (transitividad); <span class="mat">O(f) + O(g) = O(máx(f, g))</span> (secuencia); <span class="mat">O(f)·O(g) = O(f·g)</span> (anidamiento); las bases de los logaritmos no importan: <span class="mat">log_a n = Θ(log_b n)</span>.</p></details></section>
+<section aria-labelledby="h-recursividad"><h3 id="recursividad"><span id="h-recursividad">1.5 Recursividad y la pila de llamadas</span></h3><p>Un algoritmo es <strong>recursivo</strong> si se resuelve reduciendo el problema a instancias más chicas <em>del mismo problema</em>. Todo diseño recursivo correcto tiene tres piezas:</p><ul><li><strong>Caso base</strong>: una instancia tan pequeña que se responde directamente.</li><li><strong>Paso recursivo</strong>: expresa la solución en función de la solución de instancias más chicas.</li><li><strong>Progreso</strong>: cada llamada se acerca al caso base; si no, la recursión nunca termina.</li></ul><p>Cada llamada reserva un <strong>marco de activación</strong> (parámetros, variables locales, dirección de retorno) en la <strong>pila de llamadas</strong>. La profundidad máxima de recursión es memoria consumida; Python la limita (≈ 1000) y lanza <code>RecursionError</code> al excederla.</p><p class="titulo-ej"><strong>La pila de llamadas, a la vista</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>def factorial(n, profundidad=0):
+    sangria = &quot;   &quot; * profundidad
+    print(f&quot;{sangria}factorial({n})&quot;)
+    if n &lt;= 1:                                   # caso base
+        print(f&quot;{sangria}-&gt; 1&quot;)
+        return 1
+    r = n * factorial(n - 1, profundidad + 1)    # paso recursivo
+    print(f&quot;{sangria}-&gt; {n} * factorial({n-1}) = {r}&quot;)
+    return r
+
+factorial(4)</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>function factorial(N)
+   if N &lt;= 1 then
+      return 1
+   else
+      return N * factorial(N - 1)
+   end if
+end function</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>factorial(4)
+   factorial(3)
+      factorial(2)
+         factorial(1)
+         -&gt; 1
+      -&gt; 2 * factorial(1) = 2
+   -&gt; 3 * factorial(2) = 6
+-&gt; 4 * factorial(3) = 24</code></pre></div><div class="hilo"><span class="etq-hilo">Hilo conductor: la biblioteca</span>Un catálogo organizado por categorías y subcategorías se recorre naturalmente de forma recursiva: contar los libros de una categoría = sus libros directos + los de cada subcategoría.</div><p><strong>Recurrencias básicas.</strong> El tiempo de un algoritmo recursivo se escribe como una ecuación en términos de sí mismo:</p><div class="tabla-wrap"><table class=""><thead><tr><th>Recurrencia</th><th>Ejemplo</th><th>Solución</th></tr></thead><tbody><tr><td><span class="mat">T(n) = T(n−1) + O(1)</span></td><td>factorial, recorrer lista recursivamente</td><td><span class="mat">O(n)</span></td></tr><tr><td><span class="mat">T(n) = T(n/2) + O(1)</span></td><td>búsqueda binaria</td><td><span class="mat">O(log n)</span></td></tr><tr><td><span class="mat">T(n) = 2T(n/2) + O(n)</span></td><td>merge sort</td><td><span class="mat">O(n log n)</span></td></tr><tr><td><span class="mat">T(n) = T(n−1) + O(n)</span></td><td>quicksort con mala partición</td><td><span class="mat">O(n²)</span></td></tr><tr><td><span class="mat">T(n) = T(n−1) + T(n−2) + O(1)</span></td><td>Fibonacci ingenuo</td><td><span class="mat">O(φⁿ) ≈ O(1,618ⁿ)</span></td></tr><tr><td><span class="mat">T(n) = 2T(n−1) + O(1)</span></td><td>Torres de Hanoi</td><td><span class="mat">O(2ⁿ)</span></td></tr></tbody></table></div><details class="profundizar"><summary>Para profundizar: el teorema maestro</summary><p>Para <span class="mat">T(n) = a·T(n/b) + Θ(nᵈ)</span> con <span class="mat">a ≥ 1, b > 1</span>: si <span class="mat">a < bᵈ</span> entonces <span class="mat">T = Θ(nᵈ)</span>; si <span class="mat">a = bᵈ</span> entonces <span class="mat">T = Θ(nᵈ log n)</span>; si <span class="mat">a > bᵈ</span> entonces <span class="mat">T = Θ(n^(log_b a))</span>. Merge sort: <span class="mat">a=2, b=2, d=1</span> → <span class="mat">a = bᵈ</span> → <span class="mat">Θ(n log n)</span>.</p></details><p class="titulo-ej"><strong>Costo exponencial y cómo evitarlo</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>from functools import lru_cache
+
+llamadas = 0
+def fib_ingenua(n):
+    global llamadas
+    llamadas += 1
+    return n if n &lt; 2 else fib_ingenua(n - 1) + fib_ingenua(n - 2)
+
+@lru_cache(maxsize=None)
+def fib_memo(n):
+    return n if n &lt; 2 else fib_memo(n - 1) + fib_memo(n - 2)
+
+print(&quot;n    fib(n)     llamadas ingenuas&quot;)
+for n in (10, 20, 25):
+    llamadas = 0
+    r = fib_ingenua(n)
+    print(f&quot;{n:&lt;5}{r:&lt;11}{llamadas}&quot;)
+print(&quot;fib(90) con memoización:&quot;, fib_memo(90), &quot;(sin memoización sería inviable)&quot;)</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>n    fib(n)     llamadas ingenuas
+10   55         177
+20   6765       21891
+25   75025      242785
+fib(90) con memoización: 2880067194370816120 (sin memoización sería inviable)</code></pre></div><p class="titulo-ej"><strong>Torres de Hanoi: el crecimiento 2ⁿ</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>def hanoi(n, origen, destino, auxiliar, movimientos):
+    if n == 0:
+        return
+    hanoi(n - 1, origen, auxiliar, destino, movimientos)
+    movimientos.append((origen, destino))
+    hanoi(n - 1, auxiliar, destino, origen, movimientos)
+
+m = []
+hanoi(3, &quot;A&quot;, &quot;C&quot;, &quot;B&quot;, m)
+print(&quot;3 discos:&quot;, m)
+for n in (1, 2, 3, 10, 20):
+    m = []
+    hanoi(n, &quot;A&quot;, &quot;C&quot;, &quot;B&quot;, m)
+    assert len(m) == 2**n - 1
+    print(f&quot;{n:&gt;2} discos -&gt; {len(m):&gt;7} movimientos = 2^{n} - 1&quot;)</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>procedure hanoi(N, FROM, TO, VIA)
+   if N &gt; 0 then
+      hanoi(N - 1, FROM, VIA, TO)
+      output &quot;mover disco de &quot; + FROM + &quot; a &quot; + TO
+      hanoi(N - 1, VIA, TO, FROM)
+   end if
+end procedure</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>3 discos: [(&#x27;A&#x27;, &#x27;C&#x27;), (&#x27;A&#x27;, &#x27;B&#x27;), (&#x27;C&#x27;, &#x27;B&#x27;), (&#x27;A&#x27;, &#x27;C&#x27;), (&#x27;B&#x27;, &#x27;A&#x27;), (&#x27;B&#x27;, &#x27;C&#x27;), (&#x27;A&#x27;, &#x27;C&#x27;)]
+ 1 discos -&gt;       1 movimientos = 2^1 - 1
+ 2 discos -&gt;       3 movimientos = 2^2 - 1
+ 3 discos -&gt;       7 movimientos = 2^3 - 1
+10 discos -&gt;    1023 movimientos = 2^10 - 1
+20 discos -&gt; 1048575 movimientos = 2^20 - 1</code></pre></div><div class="nota"><strong>Observación.</strong> Toda recursión puede convertirse en iteración usando una <strong>pila explícita</strong>; es exactamente lo que hace el sistema con la pila de llamadas. Lo verás en el recorrido de árboles y en DFS.</div></section>
+<h2 id="bloque-2">Bloque 2 · Estructuras lineales</h2>
+<section aria-labelledby="h-arreglos"><h3 id="arreglos"><span id="h-arreglos">2.1 Arreglos, matrices y arreglos dinámicos</span></h3><div class="definicion"><strong>Arreglo.</strong> Colección de elementos del mismo tipo en <strong>posiciones contiguas</strong> de memoria, accesibles por un índice.</div><p>Como los elementos ocupan posiciones consecutivas y tienen el mismo tamaño, la dirección del elemento <em>i</em> se calcula directamente: <span class="mat">dirección(i) = base + i · tamaño</span>. Por eso el acceso es <span class="mat">O(1)</span>.</p><figure><svg class="dibujo" viewBox="0 0 240 68" role="img" aria-label="Arreglo de 5 enteros" xmlns="http://www.w3.org/2000/svg"><title>Arreglo de 5 enteros</title><rect class="caja" x="10" y="10" width="44" height="34"/><text class="txt" x="32.0" y="32" text-anchor="middle">12</text><text class="indice" x="32.0" y="60" text-anchor="middle">0</text><rect class="caja" x="54" y="10" width="44" height="34"/><text class="txt" x="76.0" y="32" text-anchor="middle">7</text><text class="indice" x="76.0" y="60" text-anchor="middle">1</text><rect class="caja resaltado" x="98" y="10" width="44" height="34"/><text class="txt" x="120.0" y="32" text-anchor="middle">25</text><text class="indice" x="120.0" y="60" text-anchor="middle">2</text><rect class="caja" x="142" y="10" width="44" height="34"/><text class="txt" x="164.0" y="32" text-anchor="middle">3</text><text class="indice" x="164.0" y="60" text-anchor="middle">3</text><rect class="caja" x="186" y="10" width="44" height="34"/><text class="txt" x="208.0" y="32" text-anchor="middle">18</text><text class="indice" x="208.0" y="60" text-anchor="middle">4</text></svg><figcaption>Arreglo de 5 elementos; el elemento de índice 2 se alcanza sin recorrer los anteriores.</figcaption></figure><div class="tabla-wrap"><table class=""><thead><tr><th>Operación</th><th>Arreglo no ordenado</th><th>Arreglo ordenado</th></tr></thead><tbody><tr><td>Acceso por índice</td><td><span class="mat">O(1)</span></td><td><span class="mat">O(1)</span></td></tr><tr><td>Búsqueda de un valor</td><td><span class="mat">O(n)</span></td><td><span class="mat">O(log n)</span> (búsqueda binaria)</td></tr><tr><td>Insertar al final (hay espacio)</td><td><span class="mat">O(1)</span></td><td><span class="mat">O(n)</span> si debe mantener el orden</td></tr><tr><td>Insertar en una posición</td><td><span class="mat">O(n)</span> (desplazar)</td><td><span class="mat">O(n)</span></td></tr><tr><td>Eliminar en una posición</td><td><span class="mat">O(n)</span> (cerrar el hueco)</td><td><span class="mat">O(n)</span></td></tr></tbody></table></div><p class="titulo-ej"><strong>Insertar en un arreglo: el costo está en desplazar</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>def insertar_en(a, pos, x):
+    &quot;&quot;&quot;Inserta x en la posición pos desplazando a la derecha. Devuelve los desplazamientos.&quot;&quot;&quot;
+    a.append(None)                         # hace lugar
+    desplazados = 0
+    for k in range(len(a) - 1, pos, -1):
+        a[k] = a[k - 1]
+        desplazados += 1
+    a[pos] = x
+    return desplazados
+
+libros = [10, 20, 30, 40, 50]
+print(&quot;al principio:&quot;, insertar_en(libros, 0, 5), &quot;desplazamientos -&gt;&quot;, libros)
+print(&quot;al final:    &quot;, insertar_en(libros, len(libros), 99), &quot;desplazamientos -&gt;&quot;, libros)</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>// A tiene N elementos y capacidad &gt; N
+loop K from N down to POS + 1
+   A[K] = A[K - 1]
+end loop
+A[POS] = X
+N = N + 1</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>al principio: 5 desplazamientos -&gt; [5, 10, 20, 30, 40, 50]
+al final:     0 desplazamientos -&gt; [5, 10, 20, 30, 40, 50, 99]</code></pre></div><p><strong>Matrices.</strong> Un arreglo bidimensional se guarda linealizado. En <em>orden por filas</em> (row-major, como C y NumPy por defecto) la posición del elemento <span class="mat">M[i][j]</span> en una matriz de <span class="mat">c</span> columnas es <span class="mat">i · c + j</span>.</p><p class="titulo-ej"><strong>Matriz como arreglo linealizado y transpuesta</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>filas, columnas = 3, 4
+plano = list(range(filas * columnas))                       # almacenamiento lineal
+M = [plano[i * columnas:(i + 1) * columnas] for i in range(filas)]
+i, j = 2, 1
+print(&quot;M =&quot;, M)
+print(&quot;M[2][1] =&quot;, M[i][j], &quot;| posición lineal =&quot;, i * columnas + j, &quot;| plano[...] =&quot;, plano[i * columnas + j])
+T = [[M[i][j] for i in range(filas)] for j in range(columnas)]
+print(&quot;transpuesta =&quot;, T)</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>loop I from 0 to ROWS - 1
+   loop J from 0 to COLS - 1
+      T[J][I] = M[I][J]
+   end loop
+end loop</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>M = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]
+M[2][1] = 9 | posición lineal = 9 | plano[...] = 9
+transpuesta = [[0, 4, 8], [1, 5, 9], [2, 6, 10], [3, 7, 11]]</code></pre></div><p><strong>Arreglos dinámicos</strong> (<code>ArrayList</code> en Java, <code>Vector</code> en C++, <code>list</code> en Python). Siguen siendo un arreglo contiguo, pero cuando se llena reservan uno <em>el doble de grande</em> y copian los elementos. Una inserción aislada puede costar <span class="mat">O(n)</span>, pero el costo <strong>amortizado</strong> por inserción es <span class="mat">O(1)</span>.</p><details class="profundizar"><summary>Para profundizar: el análisis amortizado (método agregado)</summary><p>Al agregar <em>n</em> elementos partiendo de capacidad 1, las copias ocurren cuando el tamaño es 1, 2, 4, 8, …, y suman <span class="mat">1 + 2 + 4 + … + 2ᵏ = 2ᵏ⁺¹ − 1 < 2n</span>. El trabajo total es <span class="mat">n + 2n = 3n = O(n)</span>, es decir <span class="mat">O(1)</span> por inserción en promedio. Si en cambio la capacidad creciera de a una constante fija, las copias sumarían <span class="mat">O(n²)</span> y no habría amortizado constante.</p></details><p class="titulo-ej"><strong>Contar las copias: nunca superan 2n</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>class ArregloDinamico:
+    def __init__(self):
+        self.capacidad, self.tam, self.copias = 1, 0, 0
+        self.datos = [None] * self.capacidad
+
+    def agregar(self, x):
+        if self.tam == self.capacidad:                    # lleno: duplicar
+            nuevo = [None] * (2 * self.capacidad)
+            for i in range(self.tam):
+                nuevo[i] = self.datos[i]
+                self.copias += 1
+            self.datos, self.capacidad = nuevo, 2 * self.capacidad
+        self.datos[self.tam] = x
+        self.tam += 1
+
+a = ArregloDinamico()
+print(&quot; n   capacidad   copias acumuladas   copias/n&quot;)
+for n in range(1, 1025):
+    a.agregar(n)
+    assert a.copias &lt; 2 * n                               # cota del análisis agregado
+    if n in (1, 2, 5, 16, 100, 513, 1024):
+        print(f&quot;{n:&gt;4}{a.capacidad:&gt;11}{a.copias:&gt;19}{a.copias / n:&gt;11.2f}&quot;)</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code> n   capacidad   copias acumuladas   copias/n
+   1          1                  0       0.00
+   2          2                  1       0.50
+   5          8                  7       1.40
+  16         16                 15       0.94
+ 100        128                127       1.27
+ 513       1024               1023       1.99
+1024       1024               1023       1.00</code></pre></div></section>
+<section aria-labelledby="h-listas"><h3 id="listas"><span id="h-listas">2.2 Listas enlazadas: simples, dobles y circulares</span></h3><div class="definicion"><strong>Lista enlazada.</strong> Secuencia de <strong>nodos</strong> en memoria dispersa; cada nodo guarda un dato y una o más <strong>referencias</strong> a otros nodos. No hay índices: para llegar al elemento <em>k</em> hay que seguir <em>k</em> enlaces.</div><figure><svg class="dibujo" viewBox="0 0 328 64" role="img" aria-label="Lista simplemente enlazada" xmlns="http://www.w3.org/2000/svg"><title>Lista simplemente enlazada</title><defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M1 1 L9 5 L1 9 z"/></marker></defs><rect class="caja" x="20" y="14" width="66" height="34"/><line class="arista" x1="64" y1="14" x2="64" y2="48"/><text class="txt" x="42.0" y="36" text-anchor="middle">Redes</text><line class="arista" x1="75" y1="31.0" x2="116" y2="31.0" marker-end="url(#fl)"/><rect class="caja" x="116" y="14" width="66" height="34"/><line class="arista" x1="160" y1="14" x2="160" y2="48"/><text class="txt" x="138.0" y="36" text-anchor="middle">Datos</text><line class="arista" x1="171" y1="31.0" x2="212" y2="31.0" marker-end="url(#fl)"/><rect class="caja" x="212" y="14" width="66" height="34"/><line class="arista" x1="256" y1="14" x2="256" y2="48"/><text class="txt" x="234.0" y="36" text-anchor="middle">Algoritmos</text><text class="txt" x="267" y="36" text-anchor="middle">∅</text></svg><figcaption>Lista simple: cada nodo apunta al siguiente; el último apunta a nada (∅).</figcaption></figure><figure><svg class="dibujo" viewBox="0 0 328 64" role="img" aria-label="Lista doblemente enlazada" xmlns="http://www.w3.org/2000/svg"><title>Lista doblemente enlazada</title><defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M1 1 L9 5 L1 9 z"/></marker></defs><rect class="caja" x="20" y="14" width="66" height="34"/><line class="arista" x1="64" y1="14" x2="64" y2="48"/><text class="txt" x="42.0" y="36" text-anchor="middle">Redes</text><line class="arista" x1="75" y1="31.0" x2="116" y2="31.0" marker-end="url(#fl)"/><line class="arista" x1="116" y1="39.0" x2="86" y2="39.0" marker-end="url(#fl)"/><rect class="caja" x="116" y="14" width="66" height="34"/><line class="arista" x1="160" y1="14" x2="160" y2="48"/><text class="txt" x="138.0" y="36" text-anchor="middle">Datos</text><line class="arista" x1="171" y1="31.0" x2="212" y2="31.0" marker-end="url(#fl)"/><line class="arista" x1="212" y1="39.0" x2="182" y2="39.0" marker-end="url(#fl)"/><rect class="caja" x="212" y="14" width="66" height="34"/><line class="arista" x1="256" y1="14" x2="256" y2="48"/><text class="txt" x="234.0" y="36" text-anchor="middle">Algoritmos</text><text class="txt" x="267" y="36" text-anchor="middle">∅</text></svg><figcaption>Lista doble: cada nodo también conoce a su anterior, lo que permite recorrer en ambos sentidos y borrar un nodo dado en O(1).</figcaption></figure><figure><svg class="dibujo" viewBox="0 0 424 100" role="img" aria-label="Lista circular" xmlns="http://www.w3.org/2000/svg"><title>Lista circular</title><defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M1 1 L9 5 L1 9 z"/></marker></defs><rect class="caja" x="20" y="36" width="66" height="34"/><line class="arista" x1="64" y1="36" x2="64" y2="70"/><text class="txt" x="42.0" y="58" text-anchor="middle">P1</text><line class="arista" x1="75" y1="53.0" x2="116" y2="53.0" marker-end="url(#fl)"/><rect class="caja" x="116" y="36" width="66" height="34"/><line class="arista" x1="160" y1="36" x2="160" y2="70"/><text class="txt" x="138.0" y="58" text-anchor="middle">P2</text><line class="arista" x1="171" y1="53.0" x2="212" y2="53.0" marker-end="url(#fl)"/><rect class="caja" x="212" y="36" width="66" height="34"/><line class="arista" x1="256" y1="36" x2="256" y2="70"/><text class="txt" x="234.0" y="58" text-anchor="middle">P3</text><line class="arista" x1="267" y1="53.0" x2="308" y2="53.0" marker-end="url(#fl)"/><rect class="caja" x="308" y="36" width="66" height="34"/><line class="arista" x1="352" y1="36" x2="352" y2="70"/><text class="txt" x="330.0" y="58" text-anchor="middle">P4</text><path class="arista" fill="none" d="M363 70 V86 H31 V70" marker-end="url(#fl)"/></svg><figcaption>Lista circular: el último nodo apunta de nuevo al primero; útil para turnos rotativos (round-robin).</figcaption></figure><p class="titulo-ej"><strong>Lista simplemente enlazada completa</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>class Nodo:
+    __slots__ = (&quot;dato&quot;, &quot;sig&quot;)
+    def __init__(self, dato, sig=None):
+        self.dato, self.sig = dato, sig
+
+class ListaEnlazada:
+    def __init__(self):
+        self.cabeza, self.n = None, 0
+
+    def insertar_inicio(self, x):                  # O(1)
+        self.cabeza = Nodo(x, self.cabeza)
+        self.n += 1
+
+    def insertar_final(self, x):                   # O(n): hay que llegar al último
+        nuevo = Nodo(x)
+        if self.cabeza is None:
+            self.cabeza = nuevo
+        else:
+            act = self.cabeza
+            while act.sig is not None:
+                act = act.sig
+            act.sig = nuevo
+        self.n += 1
+
+    def buscar(self, x):                           # O(n)
+        act = self.cabeza
+        while act is not None and act.dato != x:
+            act = act.sig
+        return act
+
+    def eliminar(self, x):                         # O(n) hallar + O(1) desenlazar
+        ant, act = None, self.cabeza
+        while act is not None and act.dato != x:
+            ant, act = act, act.sig
+        if act is None:
+            return False
+        if ant is None:
+            self.cabeza = act.sig
+        else:
+            ant.sig = act.sig
+        self.n -= 1
+        return True
+
+    def invertir(self):                            # O(n), un solo recorrido
+        ant, act = None, self.cabeza
+        while act is not None:
+            act.sig, ant, act = ant, act, act.sig
+        self.cabeza = ant
+
+    def __str__(self):
+        partes, act = [], self.cabeza
+        while act is not None:
+            partes.append(str(act.dato))
+            act = act.sig
+        return &quot; -&gt; &quot;.join(partes + [&quot;None&quot;])
+
+L = ListaEnlazada()
+for titulo in (&quot;Algoritmos&quot;, &quot;Datos&quot;):
+    L.insertar_inicio(titulo)
+L.insertar_final(&quot;Redes&quot;)
+print(L, &quot;| n =&quot;, L.n)
+print(&quot;buscar &#x27;Datos&#x27;:&quot;, L.buscar(&quot;Datos&quot;) is not None, &quot;| buscar &#x27;Cálculo&#x27;:&quot;, L.buscar(&quot;Cálculo&quot;) is not None)
+L.eliminar(&quot;Datos&quot;)
+print(&quot;tras eliminar &#x27;Datos&#x27;:&quot;, L)
+L.invertir()
+print(&quot;invertida:&quot;, L)</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>// Insertar X al inicio de la lista (cabeza = HEAD)
+NEW = new Node(X)
+NEW.next = HEAD
+HEAD = NEW
+
+// Buscar X
+CURR = HEAD
+loop while CURR != null AND CURR.data != X
+   CURR = CURR.next
+end loop
+output CURR != null</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>Datos -&gt; Algoritmos -&gt; Redes -&gt; None | n = 3
+buscar &#x27;Datos&#x27;: True | buscar &#x27;Cálculo&#x27;: False
+tras eliminar &#x27;Datos&#x27;: Algoritmos -&gt; Redes -&gt; None
+invertida: Redes -&gt; Algoritmos -&gt; None</code></pre></div><p><strong>Lista doble.</strong> Con el enlace al anterior, quitar un nodo <em>del que ya se tiene la referencia</em> es <span class="mat">O(1)</span>: se reconectan sus vecinos sin recorrer nada. Es la base de los historiales de navegación y de las estructuras LRU.</p><p class="titulo-ej"><strong>Eliminar un nodo conocido en O(1)</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>class NodoD:
+    def __init__(self, dato):
+        self.dato, self.ant, self.sig = dato, None, None
+
+def quitar(nodo):
+    &quot;&quot;&quot;O(1): desengancha &#x27;nodo&#x27; de su lista doble conociendo solo el nodo.&quot;&quot;&quot;
+    if nodo.ant: nodo.ant.sig = nodo.sig
+    if nodo.sig: nodo.sig.ant = nodo.ant
+
+a, b, c = NodoD(&quot;A&quot;), NodoD(&quot;B&quot;), NodoD(&quot;C&quot;)
+a.sig, b.ant, b.sig, c.ant = b, a, c, b
+quitar(b)
+print(&quot;A.sig es C:&quot;, a.sig is c, &quot;| C.ant es A:&quot;, c.ant is a)</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>A.sig es C: True | C.ant es A: True</code></pre></div><p><strong>Lista circular.</strong> Sin extremo: se puede recorrer indefinidamente, ideal para repartir turnos.</p><p class="titulo-ej"><strong>Turnos rotativos con una lista circular</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>class NodoC:
+    def __init__(self, dato): self.dato, self.sig = dato, None
+
+puestos = [NodoC(f&quot;Puesto {i}&quot;) for i in range(1, 5)]
+for i, nodo in enumerate(puestos):
+    nodo.sig = puestos[(i + 1) % len(puestos)]       # el último apunta al primero
+
+act, atendidos = puestos[0], []
+for socio in (&quot;s1&quot;, &quot;s2&quot;, &quot;s3&quot;, &quot;s4&quot;, &quot;s5&quot;, &quot;s6&quot;):
+    atendidos.append(f&quot;{socio}-&gt;{act.dato}&quot;)
+    act = act.sig                                    # turnos rotativos
+print(atendidos)</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>[&#x27;s1-&gt;Puesto 1&#x27;, &#x27;s2-&gt;Puesto 2&#x27;, &#x27;s3-&gt;Puesto 3&#x27;, &#x27;s4-&gt;Puesto 4&#x27;, &#x27;s5-&gt;Puesto 1&#x27;, &#x27;s6-&gt;Puesto 2&#x27;]</code></pre></div><div class="tabla-wrap"><table class=""><thead><tr><th>Operación</th><th>Arreglo</th><th>Lista simple</th><th>Lista doble</th></tr></thead><tbody><tr><td>Acceso por posición</td><td><span class="mat">O(1)</span></td><td><span class="mat">O(n)</span></td><td><span class="mat">O(n)</span></td></tr><tr><td>Insertar al inicio</td><td><span class="mat">O(n)</span></td><td><span class="mat">O(1)</span></td><td><span class="mat">O(1)</span></td></tr><tr><td>Insertar al final</td><td><span class="mat">O(1)</span> amortizado</td><td><span class="mat">O(n)</span> (sin puntero al final)</td><td><span class="mat">O(1)</span> (con puntero al final)</td></tr><tr><td>Eliminar un nodo ya localizado</td><td><span class="mat">O(n)</span></td><td><span class="mat">O(n)</span> (hace falta el anterior)</td><td><span class="mat">O(1)</span></td></tr><tr><td>Memoria extra por elemento</td><td>ninguna</td><td>1 referencia</td><td>2 referencias</td></tr><tr><td>Localidad de caché</td><td>excelente</td><td>mala</td><td>mala</td></tr></tbody></table></div><div class="nota"><strong>Observación.</strong> En la práctica, por la localidad de caché, un arreglo suele ganarle a una lista enlazada incluso en operaciones donde la teoría empata. La lista enlazada se justifica cuando se insertan o borran muchos nodos ya localizados.</div></section>
+<section aria-labelledby="h-pilas"><h3 id="pilas"><span id="h-pilas">2.3 Pilas (LIFO)</span></h3><div class="definicion"><strong>Pila (stack).</strong> Colección con acceso restringido a un solo extremo, la <strong>cima</strong>. Cumple <strong>LIFO</strong> (<em>Last-In, First-Out</em>): el último en entrar es el primero en salir. Operaciones: <code>apilar</code> (push), <code>desapilar</code> (pop), <code>cima</code> (peek) y <code>vacia</code>, todas en <span class="mat">O(1)</span>.</div><figure><svg class="dibujo" viewBox="0 0 220 140" role="img" aria-label="Pila con cuatro elementos" xmlns="http://www.w3.org/2000/svg"><title>Pila con cuatro elementos</title><rect class="caja" x="40" y="100" width="90" height="30"/><text class="txt" x="85.0" y="120" text-anchor="middle">3</text><rect class="caja" x="40" y="70" width="90" height="30"/><text class="txt" x="85.0" y="90" text-anchor="middle">8</text><rect class="caja" x="40" y="40" width="90" height="30"/><text class="txt" x="85.0" y="60" text-anchor="middle">5</text><rect class="caja resaltado" x="40" y="10" width="90" height="30"/><text class="txt" x="85.0" y="30" text-anchor="middle">12</text><text class="indice" x="140" y="28">← cima</text></svg><figcaption>Pila: se apila y desapila siempre por la cima (el 12 fue el último en entrar).</figcaption></figure><div class="hilo"><span class="etq-hilo">Hilo conductor: la biblioteca</span>El carrito de devoluciones: los libros devueltos se apilan y el último en llegar es el primero en reubicarse.</div><p class="titulo-ej"><strong>Dos implementaciones de una pila</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>class Pila:
+    &quot;&quot;&quot;Pila con arreglo dinámico: apilar/desapilar al final de la lista.&quot;&quot;&quot;
+    def __init__(self): self._d = []
+    def apilar(self, x): self._d.append(x)
+    def desapilar(self):
+        if not self._d:
+            raise IndexError(&quot;pila vacía&quot;)
+        return self._d.pop()
+    def cima(self): return self._d[-1]
+    def vacia(self): return not self._d
+    def __len__(self): return len(self._d)
+
+class NodoP:
+    def __init__(self, dato, abajo): self.dato, self.abajo = dato, abajo
+
+class PilaEnlazada:
+    &quot;&quot;&quot;La misma interfaz con nodos: la cima es la cabeza de la lista.&quot;&quot;&quot;
+    def __init__(self): self.tope, self.n = None, 0
+    def apilar(self, x): self.tope, self.n = NodoP(x, self.tope), self.n + 1
+    def desapilar(self):
+        if self.tope is None:
+            raise IndexError(&quot;pila vacía&quot;)
+        x, self.tope, self.n = self.tope.dato, self.tope.abajo, self.n - 1
+        return x
+    def vacia(self): return self.tope is None
+
+for P in (Pila(), PilaEnlazada()):
+    for x in (1, 2, 3):
+        P.apilar(x)
+    print(type(P).__name__, [P.desapilar() for _ in range(3)])</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>S = new Stack()
+S.push(1)
+S.push(2)
+S.push(3)
+loop while NOT S.isEmpty()
+   output S.pop()      // 3, 2, 1
+end loop</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>Pila [3, 2, 1]
+PilaEnlazada [3, 2, 1]</code></pre></div><p><strong>Aplicaciones.</strong> Deshacer/rehacer y historial; la propia pila de llamadas; análisis sintáctico; <strong>verificar paréntesis balanceados</strong>; <strong>evaluar expresiones en notación posfija</strong> (sin paréntesis ni precedencias).</p><p class="titulo-ej"><strong>Paréntesis balanceados y expresiones posfijas</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>def balanceada(texto):
+    pares = {&quot;)&quot;: &quot;(&quot;, &quot;]&quot;: &quot;[&quot;, &quot;}&quot;: &quot;{&quot;}
+    pila = []
+    for ch in texto:
+        if ch in &quot;([{&quot;:
+            pila.append(ch)
+        elif ch in pares:
+            if not pila or pila.pop() != pares[ch]:
+                return False
+    return not pila                       # no deben quedar aperturas sin cerrar
+
+for t in (&quot;(a+b)*[c-d]&quot;, &quot;((a+b)&quot;, &quot;{[(])}&quot;, &quot;{[()]}&quot;):
+    print(f&quot;{t:&lt;14} balanceada: {balanceada(t)}&quot;)
+
+def evaluar_posfija(expresion):
+    pila = []
+    for token in expresion.split():
+        if token in &quot;+-*/&quot;:
+            b, a = pila.pop(), pila.pop()          # el segundo operando sale primero
+            pila.append({&quot;+&quot;: a + b, &quot;-&quot;: a - b, &quot;*&quot;: a * b, &quot;/&quot;: a // b}[token])
+        else:
+            pila.append(int(token))
+    return pila[0]
+
+print(&quot;3 4 + 2 *     =&quot;, evaluar_posfija(&quot;3 4 + 2 *&quot;))       # (3+4)*2
+print(&quot;5 1 2 + 4 * + 3 - =&quot;, evaluar_posfija(&quot;5 1 2 + 4 * + 3 -&quot;))   # 5+((1+2)*4)-3</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>loop for each C in TEXT
+   if C is an opening bracket then
+      S.push(C)
+   else if C is a closing bracket then
+      if S.isEmpty() then output false  // y termina
+      else if S.pop() does not match C then output false
+      end if
+   end if
+end loop
+output S.isEmpty()</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>(a+b)*[c-d]    balanceada: True
+((a+b)         balanceada: False
+{[(])}         balanceada: False
+{[()]}         balanceada: True
+3 4 + 2 *     = 14
+5 1 2 + 4 * + 3 - = 14</code></pre></div></section>
+<section aria-labelledby="h-colas"><h3 id="colas"><span id="h-colas">2.4 Colas (FIFO), colas circulares, deques y colas de prioridad</span></h3><div class="definicion"><strong>Cola (queue).</strong> Colección con inserción por un extremo (el <strong>final</strong>) y extracción por el otro (el <strong>frente</strong>). Cumple <strong>FIFO</strong> (<em>First-In, First-Out</em>). Operaciones: <code>encolar</code> (enqueue), <code>desencolar</code> (dequeue), <code>frente</code> y <code>vacia</code>.</div><figure><svg class="dibujo" viewBox="0 0 230 70" role="img" aria-label="Cola con cuatro elementos" xmlns="http://www.w3.org/2000/svg"><title>Cola con cuatro elementos</title><text class="indice" x="10" y="14">frente</text><text class="indice" x="180" y="14">final</text><rect class="caja" x="10" y="22" width="50" height="34"/><text class="txt" x="35.0" y="44" text-anchor="middle">7</text><rect class="caja" x="60" y="22" width="50" height="34"/><text class="txt" x="85.0" y="44" text-anchor="middle">2</text><rect class="caja" x="110" y="22" width="50" height="34"/><text class="txt" x="135.0" y="44" text-anchor="middle">9</text><rect class="caja" x="160" y="22" width="50" height="34"/><text class="txt" x="185.0" y="44" text-anchor="middle">4</text></svg><figcaption>Cola: los elementos entran por el final y salen por el frente; el 7 será atendido primero.</figcaption></figure><div class="hilo"><span class="etq-hilo">Hilo conductor: la biblioteca</span>La fila de socios en el mostrador de préstamos es una cola: se atiende en orden de llegada.</div><p><strong>Cola circular.</strong> Con un arreglo de capacidad fija, si el frente avanza al desencolar queda espacio libre al principio. En lugar de desplazar elementos, los índices “dan la vuelta” con aritmética módulo la capacidad: <code>posición = (frente + cantidad) % capacidad</code>.</p><p class="titulo-ej"><strong>Cola circular sobre un arreglo de capacidad 5</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>class ColaCircular:
+    def __init__(self, capacidad):
+        self.datos = [None] * capacidad
+        self.cap = capacidad
+        self.frente = 0
+        self.cant = 0
+
+    def encolar(self, x):
+        if self.cant == self.cap:
+            raise OverflowError(&quot;cola llena&quot;)
+        self.datos[(self.frente + self.cant) % self.cap] = x    # envuelve al llegar al final
+        self.cant += 1
+
+    def desencolar(self):
+        if self.cant == 0:
+            raise IndexError(&quot;cola vacía&quot;)
+        x = self.datos[self.frente]
+        self.datos[self.frente] = None
+        self.frente = (self.frente + 1) % self.cap
+        self.cant -= 1
+        return x
+
+c = ColaCircular(5)
+for x in &quot;ABC&quot;:
+    c.encolar(x)
+c.desencolar(); c.desencolar()
+for x in &quot;DEF&quot;:
+    c.encolar(x)              # F ocupa el índice 0: dio la vuelta
+print(&quot;arreglo interno:&quot;, c.datos, &quot;| frente =&quot;, c.frente, &quot;| cantidad =&quot;, c.cant)</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>// Q: arreglo de tamaño SIZE; FRONT y COUNT son enteros
+procedure enqueue(X)
+   Q[(FRONT + COUNT) mod SIZE] = X
+   COUNT = COUNT + 1
+end procedure
+
+function dequeue()
+   X = Q[FRONT]
+   FRONT = (FRONT + 1) mod SIZE
+   COUNT = COUNT - 1
+   return X
+end function</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>arreglo interno: [&#x27;F&#x27;, None, &#x27;C&#x27;, &#x27;D&#x27;, &#x27;E&#x27;] | frente = 2 | cantidad = 4</code></pre></div><p><strong>Deque</strong> (<em>double-ended queue</em>): inserta y quita por ambos extremos en <span class="mat">O(1)</span>. Generaliza a la pila y a la cola. <strong>Cola de prioridad:</strong> cada elemento tiene una prioridad y siempre sale el de mayor prioridad (no el más antiguo); se implementa eficientemente con un <em>montículo</em> (Teoría 2), con <span class="mat">O(log n)</span> para insertar y extraer.</p><p class="titulo-ej"><strong>Deque y cola de prioridad</strong></p><div class="par-codigo"><div><div class="etq">Python</div><pre><code>from collections import deque
+import heapq
+
+# Deque: ¿es palíndromo? Se compara un extremo contra el otro.
+def es_palindromo(texto):
+    d = deque(c.lower() for c in texto if c.isalnum())
+    while len(d) &gt; 1:
+        if d.popleft() != d.pop():
+            return False
+    return True
+print(&quot;anita lava la tina:&quot;, es_palindromo(&quot;Anita lava la tina&quot;))
+print(&quot;estructuras:       &quot;, es_palindromo(&quot;estructuras&quot;))
+
+# Cola de prioridad: reservas de la biblioteca (menor número = más urgente)
+reservas = []
+orden_llegada = 0
+for prioridad, socio in [(3, &quot;Pablo&quot;), (1, &quot;Docente Ruiz&quot;), (2, &quot;Tesista Vega&quot;), (1, &quot;Docente Paz&quot;)]:
+    heapq.heappush(reservas, (prioridad, orden_llegada, socio))   # desempata por llegada
+    orden_llegada += 1
+print(&quot;orden de atención:&quot;, [heapq.heappop(reservas)[2] for _ in range(len(reservas))])</code></pre></div><div><div class="etq etq-ib">Pseudocódigo (estilo IB)</div><pre><code>// Cola de prioridad (conceptual): el de menor número sale primero
+PQ = new PriorityQueue()
+PQ.enqueue(&quot;Pablo&quot;, 3)
+PQ.enqueue(&quot;Docente Ruiz&quot;, 1)
+PQ.enqueue(&quot;Tesista Vega&quot;, 2)
+output PQ.dequeue()     // Docente Ruiz</code></pre></div></div><div class="salida"><div class="etq">Salida al ejecutarlo</div><pre><code>anita lava la tina: True
+estructuras:        False
+orden de atención: [&#x27;Docente Ruiz&#x27;, &#x27;Docente Paz&#x27;, &#x27;Tesista Vega&#x27;, &#x27;Pablo&#x27;]</code></pre></div><div class="tabla-wrap"><table class=""><thead><tr><th>Estructura</th><th>Inserta</th><th>Extrae</th><th>Orden de salida</th><th>Uso típico</th></tr></thead><tbody><tr><td>Pila</td><td>cima</td><td>cima</td><td>inverso al de entrada</td><td>deshacer, llamadas, expresiones</td></tr><tr><td>Cola</td><td>final</td><td>frente</td><td>el mismo de entrada</td><td>turnos, BFS, buffers</td></tr><tr><td>Deque</td><td>ambos extremos</td><td>ambos extremos</td><td>a elección</td><td>ventanas deslizantes, palíndromos</td></tr><tr><td>Cola de prioridad</td><td><span class="mat">O(log n)</span></td><td><span class="mat">O(log n)</span></td><td>por prioridad</td><td>planificación, Dijkstra, eventos</td></tr></tbody></table></div><div class="nota"><strong>Observación.</strong> Con <em>n</em> elementos, cuántos hay que desapilar para llegar al más profundo de una pila es <em>n</em>; para llegar al último de una cola, también <em>n</em>. Ninguna de las dos sirve para buscar un valor arbitrario: ese es el trabajo de los árboles y las tablas hash.</div></section>
+<p style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem"><a href="teoria-2.html">Teoría 2: Árboles, montículos y tablas hash →</a></p>
+</main>
+</div>
+<footer class="pie">Material de estudio · los ejemplos de Python de la teoría se ejecutan al generar el sitio.</footer>
+
+</body>
+</html>
