@@ -159,7 +159,7 @@ th { background: var(--acento-fondo); }
 figure { margin: 1rem 0; text-align: center; }
 figcaption { color: var(--suave); font-size: .88rem; margin-top: .3rem; }
 svg.dibujo { max-width: 100%; height: auto; max-height: 340px; }
-svg .nodo circle { fill: var(--nodo-fondo); stroke: var(--nodo-borde); stroke-width: 1.6; }
+svg .nodo circle, svg .nodo rect { fill: var(--nodo-fondo); stroke: var(--nodo-borde); stroke-width: 1.6; }
 svg .nodo text { fill: var(--texto); font: 600 13px "Segoe UI", system-ui, sans-serif; }
 svg .nodo.rojo circle { fill: var(--rojo); stroke: var(--rojo); }
 svg .nodo.negro circle { fill: var(--negro); stroke: var(--suave); }

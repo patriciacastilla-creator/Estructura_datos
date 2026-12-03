@@ -31,7 +31,7 @@ def svg_arbol(raiz, titulo="Árbol binario", resaltar=(), colores=False, etiquet
         asignar(n.der, prof + 1)
     asignar(raiz, 0)
     maxprof = max(p for _, p in pos.values())
-    ancho = max(contador[0] * DX + 20, 90)
+    ancho = max(contador[0] * DX + 20, 90) + (30 if etiqueta_extra is not None else 0)
     alto = (maxprof + 1) * DY + 20
     aristas, nodos = [], []
 
@@ -83,19 +83,24 @@ def svg_arbol_general(estructura, titulo="Árbol general"):
         return x
     asignar(estructura, 0, ())
     maxprof = max(p for _, p, _ in pos.values())
-    ancho = max(hojas[0] * DX + 20, 90)
+    # las etiquetas largas (≈ 8,5 px por carácter) no deben quedar cortadas en los bordes
+    medio = lambda et: max(R, 4.5 * len(str(et)) + 4)
+    DX = max(globals()['DX'], int(2 * max(medio(et) for _, _, et in pos.values())) + 14)
+    ox = max(0, max(medio(et) + 4 - (10 + DX // 2 + x * DX) for x, _, et in pos.values()))
+    der = max(10 + DX // 2 + x * DX + medio(et) + 4 for x, _, et in pos.values())
+    ancho = int(max(hojas[0] * DX + 20, 90, der + ox))
     alto = (maxprof + 1) * DY + 20
     aristas, nodos = [], []
     for ruta, (x, prof, et) in pos.items():
-        px, py = 10 + DX // 2 + x * DX, 18 + R + prof * DY - 10
+        px, py = ox + 10 + DX // 2 + x * DX, 18 + R + prof * DY - 10
         if ruta:
             qx, qy, _ = pos[ruta[:-1]]
-            qx, qy = 10 + DX // 2 + qx * DX, 18 + R + qy * DY - 10
+            qx, qy = ox + 10 + DX // 2 + qx * DX, 18 + R + qy * DY - 10
             aristas.append(f'<line class="arista" x1="{qx}" y1="{qy}" x2="{px}" y2="{py}"/>')
-        nodos.append(
-            f'<g class="nodo"><circle cx="{px}" cy="{py}" r="{R}"/>'
-            f'<text x="{px}" y="{py + 5}" text-anchor="middle">{escape(str(et))}</text></g>'
-        )
+        r = max(R, 4.5 * len(str(et)))
+        forma = (f'<circle cx="{px}" cy="{py}" r="{R}"/>' if len(str(et)) <= 3 else
+                 f'<rect x="{px - r - 4}" y="{py - R}" width="{2 * r + 8}" height="{2 * R}" rx="{R}"/>')
+        nodos.append(f'<g class="nodo">{forma}<text x="{px}" y="{py + 5}" text-anchor="middle">{escape(str(et))}</text></g>')
     return _envolver(ancho, alto, "".join(aristas) + "".join(nodos), titulo)
 
 
@@ -199,28 +204,34 @@ def svg_arreglo(valores, resaltar=(), titulo="Arreglo", indices=True, vacios=0):
 
 
 def svg_lista(valores, doble=False, circular=False, titulo="Lista enlazada"):
-    w, sep, h = 66, 30, 34
-    ancho = len(valores) * (w + sep) + 40
+    sep, h, puntero = 30, 34, 22
+    # el ancho de cada caja se ajusta al texto (≈ 8,5 px por carácter) para que nada se salga
+    ws = [max(66, int(8.5 * len(str(v))) + puntero + 16) for v in valores]
+    xs, x = [], 20
+    for w in ws:
+        xs.append(x)
+        x += w + sep
+    ancho = x - sep + 20
     cuerpo = ['<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
               'orient="auto-start-reverse"><path class="punta" d="M1 1 L9 5 L1 9 z"/></marker></defs>']
     y = 36 if circular else 14
     for i, v in enumerate(valores):
-        x = 20 + i * (w + sep)
+        x, w = xs[i], ws[i]
         cuerpo.append(f'<rect class="caja" x="{x}" y="{y}" width="{w}" height="{h}"/>')
-        cuerpo.append(f'<line class="arista" x1="{x + w - 22}" y1="{y}" x2="{x + w - 22}" y2="{y + h}"/>')
-        cuerpo.append(f'<text class="txt" x="{x + (w - 22) / 2}" y="{y + 22}" text-anchor="middle">{escape(str(v))}</text>')
+        cuerpo.append(f'<line class="arista" x1="{x + w - puntero}" y1="{y}" x2="{x + w - puntero}" y2="{y + h}"/>')
+        cuerpo.append(f'<text class="txt" x="{x + (w - puntero) / 2}" y="{y + 22}" text-anchor="middle">{escape(str(v))}</text>')
         if i < len(valores) - 1:
-            cuerpo.append(f'<line class="arista" x1="{x + w - 11}" y1="{y + h / 2}" x2="{x + w + sep}" y2="{y + h / 2}" marker-end="url(#fl)"/>')
+            cuerpo.append(f'<line class="arista" x1="{x + w - puntero / 2}" y1="{y + h / 2}" x2="{xs[i + 1]}" y2="{y + h / 2}" marker-end="url(#fl)"/>')
             if doble:
-                cuerpo.append(f'<line class="arista" x1="{x + w + sep}" y1="{y + h / 2 + 8}" x2="{x + w}" y2="{y + h / 2 + 8}" marker-end="url(#fl)"/>')
-        else:
-            cuerpo.append(f'<text class="txt" x="{x + w - 11}" y="{y + 22}" text-anchor="middle">∅</text>' if not circular else "")
+                cuerpo.append(f'<line class="arista" x1="{xs[i + 1]}" y1="{y + h / 2 + 8}" x2="{x + w}" y2="{y + h / 2 + 8}" marker-end="url(#fl)"/>')
+        elif not circular:
+            cuerpo.append(f'<text class="txt" x="{x + w - puntero / 2}" y="{y + 22}" text-anchor="middle">∅</text>')
     if circular:
-        x0 = 20 + 11
-        xf = 20 + (len(valores) - 1) * (w + sep) + w - 11
+        x0 = xs[0] + puntero / 2
+        xf = xs[-1] + ws[-1] - puntero / 2
         cuerpo.append(f'<path class="arista" fill="none" d="M{xf} {y + h} V{y + h + 16} H{x0} V{y + h}" marker-end="url(#fl)"/>')
     alto = y + h + (30 if circular else 16)
-    return _envolver(ancho, alto, "".join(cuerpo), titulo)
+    return _envolver(int(ancho), alto, "".join(cuerpo), titulo)
 
 
 def svg_pila(valores, titulo="Pila"):
